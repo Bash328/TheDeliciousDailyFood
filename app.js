@@ -1,4 +1,4 @@
-// Accounts on the public site: the /account/ page (sign in, delete account),
+// Accounts on the public site: the account card on /saved/ (sign in, delete account),
 // and syncing saved recipes (saved.js) and the grocery list between devices.
 // Talks to the API in ../api-worker.
 //
@@ -6,7 +6,7 @@
 // site.accountsApi is set. Until someone signs in it makes no network request,
 // so visitors who never sign in are never sent to the API.
 //
-// Markup lives in the templates (account.njk) so it can be restyled freely;
+// Markup lives in the templates (saved.njk) so it can be restyled freely;
 // this file only looks things up by id / data-attribute.
 (function () {
   var API = window.DD_API;
@@ -145,9 +145,6 @@
     });
   }
 
-  // The /saved/ page's sync card says "Sign in"; signed-in readers manage instead.
-  var accountLink = document.getElementById("saved-account-link");
-  if (accountLink && signedIn) accountLink.textContent = "Your account";
 
   // ----------------------------------------------------------- account page
   function initAccountPage() {

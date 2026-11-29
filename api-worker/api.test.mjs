@@ -82,7 +82,7 @@ test("signing in with Google starts a session and lands on the account page", as
   assert.equal(to.searchParams.get("redirect_uri"), "https://api.test/auth/google/callback");
   assert.equal(to.searchParams.get("code_challenge_method"), "S256");
   assert.equal(res.status, 302);
-  assert.equal(res.headers.get("Location"), ORIGIN + "/account/#signed-in");
+  assert.equal(res.headers.get("Location"), ORIGIN + "/saved/#signed-in");
   assert.equal(result, "signed-in");
   assert.match(res.headers.getSetCookie().join(" | "), /dd_session=.*HttpOnly.*Secure/);
   assert.equal((await (await call("GET", "/me", { cookie })).json()).email, "cook@example.com");
@@ -109,7 +109,7 @@ test("a callback with the wrong state, or no sign-in started, is refused", async
   assert.equal(forged.result, "error=expired");
   assert.equal(forged.cookie, undefined);
   const noCookie = await call("GET", "/auth/google/callback?code=abc&state=x");
-  assert.equal(noCookie.headers.get("Location"), ORIGIN + "/account/#error=expired");
+  assert.equal(noCookie.headers.get("Location"), ORIGIN + "/saved/#error=expired");
   assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first()).n, 0);
 });
 
@@ -135,14 +135,14 @@ test("backing out at Google, Google refusing the code, or no Google setup goes b
   const start = await call("GET", "/auth/google");
   const oauth = start.headers.get("Set-Cookie").split(";")[0];
   const cancelled = await call("GET", "/auth/google/callback?error=access_denied", { cookie: oauth });
-  assert.equal(cancelled.headers.get("Location"), ORIGIN + "/account/#error=cancelled");
+  assert.equal(cancelled.headers.get("Location"), ORIGIN + "/saved/#error=cancelled");
 
   google.status = 400;
   assert.equal((await signIn()).result, "error=failed");
 
   env.GOOGLE_CLIENT_SECRET = "";
   const off = await call("GET", "/auth/google");
-  assert.equal(off.headers.get("Location"), ORIGIN + "/account/#error=unavailable");
+  assert.equal(off.headers.get("Location"), ORIGIN + "/saved/#error=unavailable");
 });
 
 test("signed-out requests are refused", async () => {

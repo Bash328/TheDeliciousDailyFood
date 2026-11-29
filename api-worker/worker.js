@@ -6,7 +6,7 @@
 //
 //   GET    /auth/google            sends the browser to Google's sign-in
 //   GET    /auth/google/callback   Google sends it back here; we start a session
-//                                  and return to the site's /account/ page
+//                                  and return to the site's /saved/ page
 //   POST   /auth/logout
 //   GET    /me             DELETE /me   (deletes the account and its data)
 //   GET    /saved          PUT|DELETE /saved/:slug
@@ -89,8 +89,9 @@ function redirect(location, cookies = []) {
   return new Response(null, { status: 302, headers });
 }
 
-// Sign-in always ends on the site's account page; the #fragment says how it went.
-const backToSite = (env, result, cookies) => redirect(`${env.SITE_URL}/account/#${result}`, cookies);
+// Sign-in always ends on the site's Saved page (where the account lives); the
+// #fragment says how it went.
+const backToSite = (env, result, cookies) => redirect(`${env.SITE_URL}/saved/#${result}`, cookies);
 
 // Errors are thrown as ready-made Responses and caught once, in fetch().
 async function readJson(request, env) {

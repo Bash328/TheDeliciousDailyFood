@@ -1,39 +1,11 @@
 ---
 layout: layouts/page.njk
 title: Your account
-description: "Sign in with Google to keep your saved recipes and grocery list on every device."
+description: "Your account now lives on the Saved page."
 permalink: account/
 eleventyExcludeFromCollections: true
 ---
-{#- Behaviour lives in /app.js, which finds everything below by id and
-    data-view. Restyle or re-arrange freely; just keep the ids. -#}
-{%- if site.accountsApi %}
-<section id="account">
-  <div data-view="signed-out">
-    <p>Sign in to keep your saved recipes and grocery list on every device.</p>
-    {#- A plain link: the API sends the browser on to Google and back here. -#}
-    <a class="btn google-btn" href="{{ site.accountsApi }}/auth/google">
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.4 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9h-4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.6V6.7h-4a12 12 0 0 0 0 10.8l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.7l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg>
-      Continue with Google
-    </a>
-    <p class="submit-hint">We only keep your email address, to know it's you. See the
-    <a href="/privacy-policy/">privacy policy</a>.</p>
-  </div>
-
-  <div data-view="signed-in" hidden>
-    <p>Signed in as <strong id="account-email"></strong>.</p>
-    <p>Your <a href="/saved/">saved recipes</a> and grocery list are kept in sync on every device you sign in on.</p>
-    <p>
-      <button type="button" id="logout-btn" class="btn">Sign out</button>
-      <button type="button" id="delete-btn" class="btn">Delete my account</button>
-    </p>
-  </div>
-
-  <p id="account-status" role="status"></p>
-</section>
-{#- The grocery list and saved recipes are merged into the account right after sign-in, so their storage has to be loaded here. -#}
-<script src="/grocery-list.js"></script>
-<script src="/saved.js?v={{ site.assetVersion }}"></script>
-{%- else %}
-<p>Accounts aren't open yet.</p>
-{%- endif %}
+{#- The account moved to the Saved page. This keeps old links and bookmarks
+    working, including any #signed-in / #error=... from an older sign-in. -#}
+<p>Your account now lives on the <a href="/saved/">Saved page</a>.</p>
+<script>location.replace("/saved/" + location.hash);</script>

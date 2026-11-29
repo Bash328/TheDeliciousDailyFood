@@ -36,7 +36,7 @@ including:
   only your email address (not your name, photo or contacts), and we never see
   your Google password. A cookie keeps you signed in for 30 days. The data is held in Cloudflare's database. You can delete your
   account, and everything stored in it, at any time from the
-  [Account page](/account/). We don't use your email for anything except signing
+  [Saved page](/saved/). We don't use your email for anything except signing
   you in.
 - **Spam protection.** The forms on this site use Cloudflare Turnstile to check
   that a visitor is a person and not a script. Turnstile looks at signals from
