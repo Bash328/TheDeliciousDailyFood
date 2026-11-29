@@ -350,7 +350,8 @@ module.exports = function (eleventyConfig) {
         const ings = [...new Set([...k.n, ...k.o].flat().map((id) => kitchen.INGREDIENTS[id].name))]
           .filter((n) => !kitchen.STAPLES.includes(n))
           .join(", ");
-        return [r.data.title, r.url, [time, serves].filter(Boolean).join(" · "), r.data.cuisine || "", r.data.category || "", ings];
+        // total (last) is the minutes for the homepage's "Ready in" filter; 0 when unknown
+        return [r.data.title, r.url, [time, serves].filter(Boolean).join(" · "), r.data.cuisine || "", r.data.category || "", ings, total];
       })
     )
   );

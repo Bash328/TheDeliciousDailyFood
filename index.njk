@@ -65,10 +65,41 @@ permalink: index.html
     <input type="search" id="recipe-search" placeholder="Try chicken, pasta, Thai…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="recipe-search-status">
     <button type="button" id="recipe-search-clear" class="home-search-clear" aria-label="Clear search" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
+  {#- Filters combine with the search text: every row must match, and within the
+      Meal and Cuisine rows any picked chip may match. search.js shows the rows
+      (hidden without JavaScript, since they'd do nothing) and fills the counts. -#}
+  <div id="recipe-filters" class="search-filters" hidden>
+    <div class="filter-row" role="group" aria-labelledby="f-time">
+      <span class="filter-label" id="f-time">Ready in</span>
+      <div class="cuisine-chips">
+        {%- for t in [[15, "15 min"], [30, "30 min"], [60, "1 hr"]] %}
+        <button type="button" data-f="time" data-v="{{ t[0] }}" data-p="{{ t[0] }}" aria-pressed="false">{{ t[1] }}<span class="n"></span></button>
+        {%- endfor %}
+      </div>
+    </div>
+    <div class="filter-row" role="group" aria-labelledby="f-meal">
+      <span class="filter-label" id="f-meal">Meal</span>
+      <div class="cuisine-chips">
+        {%- for m in ["Breakfast", "Lunch", "Dinner", "Soup", "Dessert"] %}
+        <button type="button" data-f="meal" data-v="{{ m }}" data-p="{{ m | lower }}" aria-pressed="false">{{ m }}<span class="n"></span></button>
+        {%- endfor %}
+      </div>
+    </div>
+    <div class="filter-row" role="group" aria-labelledby="f-cuisine">
+      <span class="filter-label" id="f-cuisine">Cuisine</span>
+      <div class="cuisine-chips">
+        {%- for c in collections.cuisines | sort(true, false, "items.length") %}
+        <button type="button" data-f="cuisine" data-v="{{ c.name }}" data-p="{{ c.slug }}" aria-pressed="false"{% if loop.index > 6 %} class="chip-extra" hidden{% endif %}>{{ c.name }}<span class="n"></span></button>
+        {%- endfor %}
+        <button type="button" id="filter-more" class="chip-more">More</button>
+      </div>
+    </div>
+    <button type="button" id="filter-clear" class="filter-clear" hidden>Clear filters</button>
+  </div>
   <p id="recipe-search-status" class="home-search-status" role="status"></p>
   <div id="recipe-search-results" class="rows home-search-results" hidden></div>
 </section>
-<script src="/search.js" defer></script>
+<script src="/search.js?v={{ site.assetVersion }}" defer></script>
 
 {%- if collections.quickPicks.length or collections.cuisines.length %}
 <section class="wrap browse" aria-label="Browse by time, ingredients or cuisine">

@@ -4,7 +4,7 @@ module.exports = {
 
   // Bumped whenever style.css changes, so returning visitors get the new
   // stylesheet instead of a cached one. Used as style.css?v={{ site.assetVersion }}.
-  assetVersion: 12,
+  assetVersion: 13,
 
   tagline: "A daily dose of deliciousness, upgrade your everyday.",
 
