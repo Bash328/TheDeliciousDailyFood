@@ -58,8 +58,41 @@ collections:
     summary: "{{title}}"
     filter: { field: "category", value: "Dinner" }
     sortable_fields: &recipe_sort ["date", "title"]
+    # Filter by: ticked filters all have to match (Decap ANDs them), so pick one
+    # time and one cuisine at most. Decap tests one field at a time, so the time
+    # filters go by cook time only (prep is a separate field it cannot add).
     view_filters: &recipe_filters
       - { label: "Drafts (not live yet)", field: "draft", pattern: true }
+      - { label: "Cook time: 15 min or less", field: "recipeContent.cookTimeMinutes", pattern: "^([0-9]|1[0-5])$" }
+      - { label: "Cook time: 30 min or less", field: "recipeContent.cookTimeMinutes", pattern: "^([0-9]|[12][0-9]|30)$" }
+      - { label: "Cook time: 1 hr or less", field: "recipeContent.cookTimeMinutes", pattern: "^([0-9]|[1-5][0-9]|60)$" }
+      - { label: "Cuisine: American", field: "cuisine", pattern: "^American$" }
+      - { label: "Cuisine: Italian", field: "cuisine", pattern: "^Italian$" }
+      - { label: "Cuisine: Mexican", field: "cuisine", pattern: "^Mexican$" }
+      - { label: "Cuisine: Indian", field: "cuisine", pattern: "^Indian$" }
+      - { label: "Cuisine: Japanese", field: "cuisine", pattern: "^Japanese$" }
+      - { label: "Cuisine: Chinese", field: "cuisine", pattern: "^Chinese$" }
+      - { label: "Cuisine: Thai", field: "cuisine", pattern: "^Thai$" }
+      - { label: "Cuisine: French", field: "cuisine", pattern: "^French$" }
+      - { label: "Cuisine: South African", field: "cuisine", pattern: "^South African$" }
+      - { label: "Cuisine: Greek", field: "cuisine", pattern: "^Greek$" }
+      - { label: "Cuisine: Eastern European", field: "cuisine", pattern: "^Eastern European$" }
+      - { label: "Cuisine: Korean", field: "cuisine", pattern: "^Korean$" }
+      - { label: "Cuisine: Middle Eastern", field: "cuisine", pattern: "^Middle Eastern$" }
+      - { label: "Cuisine: British", field: "cuisine", pattern: "^British$" }
+      - { label: "Cuisine: Vietnamese", field: "cuisine", pattern: "^Vietnamese$" }
+      - { label: "Cuisine: Latin American", field: "cuisine", pattern: "^Latin American$" }
+      - { label: "Cuisine: Australian", field: "cuisine", pattern: "^Australian$" }
+      - { label: "Cuisine: Brazilian", field: "cuisine", pattern: "^Brazilian$" }
+      - { label: "Cuisine: Jewish", field: "cuisine", pattern: "^Jewish$" }
+      - { label: "Cuisine: Malaysian", field: "cuisine", pattern: "^Malaysian$" }
+      - { label: "Cuisine: Moroccan", field: "cuisine", pattern: "^Moroccan$" }
+      - { label: "Cuisine: Spanish", field: "cuisine", pattern: "^Spanish$" }
+      - { label: "Cuisine: Turkish", field: "cuisine", pattern: "^Turkish$" }
+      - { label: "Cuisine: West African", field: "cuisine", pattern: "^West African$" }
+    # Group by: every cuisine, including the one-recipe ones left out of the filters above.
+    view_groups: &recipe_groups
+      - { label: "Cuisine", field: "cuisine" }
     fields: &recipe_fields
       - &f_title { label: "Title", name: "title", widget: "string" }
       - &f_image { label: "Photo", name: "image", widget: "image", required: false, hint: "Optional. A recipe without a photo shows as a text-only card, so there is no need to add one just to fill a gap." }
@@ -94,6 +127,7 @@ collections:
     filter: { field: "category", value: "Lunch" }
     sortable_fields: *recipe_sort
     view_filters: *recipe_filters
+    view_groups: *recipe_groups
     fields:
       - *f_title
       - *f_image
@@ -120,6 +154,7 @@ collections:
     filter: { field: "category", value: "Dessert" }
     sortable_fields: *recipe_sort
     view_filters: *recipe_filters
+    view_groups: *recipe_groups
     fields:
       - *f_title
       - *f_image
@@ -146,6 +181,7 @@ collections:
     filter: { field: "category", value: "Breakfast" }
     sortable_fields: *recipe_sort
     view_filters: *recipe_filters
+    view_groups: *recipe_groups
     fields:
       - *f_title
       - *f_image
@@ -172,6 +208,7 @@ collections:
     filter: { field: "category", value: "Soup" }
     sortable_fields: *recipe_sort
     view_filters: *recipe_filters
+    view_groups: *recipe_groups
     fields:
       - *f_title
       - *f_image
