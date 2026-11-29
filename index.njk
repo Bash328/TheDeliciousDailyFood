@@ -200,7 +200,13 @@ permalink: index.html
       var chip = byId[e.target.id];
       if (chip) {
         chip.setAttribute("aria-current", "true");
-        chip.scrollIntoView({ block: "nearest", inline: "center" });
+        // Centre the chip by scrolling the strip sideways only. scrollIntoView would also
+        // scroll the page, and on desktop (where the strip isn't sticky) yank it back up.
+        var strip = chip.parentElement;
+        if (strip.scrollWidth > strip.clientWidth) {
+          var r = chip.getBoundingClientRect(), s = strip.getBoundingClientRect();
+          strip.scrollTo({ left: strip.scrollLeft + r.left - s.left - (s.width - r.width) / 2, behavior: "smooth" });
+        }
       }
     });
   }, { rootMargin: "-30% 0px -65% 0px" });
