@@ -2,4 +2,4 @@
 permalink: search.json
 eleventyExcludeFromCollections: true
 ---
-{{ collections.recipes | searchIndex | safe }}
+{{ collections.recipes | searchIndex(collections.quickPicks) | safe }}

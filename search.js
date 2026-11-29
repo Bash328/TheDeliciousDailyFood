@@ -1,16 +1,16 @@
 // Homepage recipe search. The list (/search.json, built from search-index.njk)
 // is fetched the first time the box is used, so the homepage stays light.
 // Every word typed must match the title, cuisine, course or an ingredient;
-// title matches rank first. The filter chips (Ready in, Meal, Cuisine) narrow it
-// further, with or without words: every row must match, and within a row any
-// picked chip may. All in the browser, nothing sent anywhere.
+// title matches rank first. The filter chips (Quick picks, Meal, Cuisine) narrow
+// it further, with or without words: one choice per row, and every picked row must
+// match. All in the browser, nothing sent anywhere.
 (function () {
   var input = document.getElementById("recipe-search");
   if (!input) return;
   var results = document.getElementById("recipe-search-results");
   var status = document.getElementById("recipe-search-status");
   var MAX = 30;
-  // the page's ?v= on this script, passed on so a cached list without minutes isn't reused
+  // the page's ?v= on this script, passed on so an older cached list isn't reused
   var VERSION = (document.currentScript && document.currentScript.src.match(/\?v=\w+/) || [""])[0];
   var recipes = null, loading = null;
 
@@ -24,7 +24,7 @@
         .then(function (r) { return r.json(); })
         .then(function (rows) {
           recipes = rows.map(function (r) {
-            return { title: r[0], url: r[1], meta: r[2], cuisine: r[3], meal: r[4], min: r[6], t: fold(r[0]), rest: fold([r[3], r[4], r[5]].join(" , ")) };
+            return { title: r[0], url: r[1], meta: r[2], cuisine: r[3], meal: r[4], pick: r[6] || [], t: fold(r[0]), rest: fold([r[3], r[4], r[5]].join(" , ")) };
           });
         })
         .catch(function () { loading = null; status.textContent = "Search couldn't load. Check your connection and try again."; });
@@ -47,12 +47,13 @@
   var filters = document.getElementById("recipe-filters");
   var chips = filters ? [].slice.call(filters.querySelectorAll("[data-f]")) : [];
   var clearFilters = document.getElementById("filter-clear");
-  var picked = { time: [], meal: [], cuisine: [] };
-  var GROUPS = ["time", "meal", "cuisine"];
+  // One choice per row: picked.meal is [] or ["Dinner"].
+  var picked = { pick: [], meal: [], cuisine: [] };
+  var GROUPS = ["pick", "meal", "cuisine"];
 
-  // Does recipe r pass one chip? A time chip needs a known time (recipes without one are hidden).
+  // Does recipe r pass one chip? r.pick lists the quick picks it's in (worked out at build).
   function fits(r, group, v) {
-    return group === "time" ? r.min > 0 && r.min <= +v : r[group] === v;
+    return group === "pick" ? r.pick.indexOf(v) >= 0 : r[group] === v;
   }
   // Every picked row except `skip` (so a chip's count shows what picking it would leave)
   function passes(r, skip) {
@@ -74,33 +75,23 @@
     if (clearFilters) clearFilters.hidden = !filtering();
   }
 
-  // Filters live in the address (?meal=dinner&cuisine=italian,thai) so Back and sharing work.
+  // Filters live in the address (?pick=quick-15&meal=dinner&cuisine=west-african) so Back and sharing work.
   function writeUrl() {
     var parts = [];
     GROUPS.forEach(function (g) {
       var vals = chips.filter(function (c) { return c.dataset.f === g && picked[g].indexOf(c.dataset.v) >= 0; })
         .map(function (c) { return c.dataset.p; });
-      if (vals.length) parts.push(g + "=" + vals.map(encodeURIComponent).join(","));
+      if (vals.length) parts.push(g + "=" + encodeURIComponent(vals[0]));
     });
     history.replaceState(history.state, "", location.pathname + (parts.length ? "?" + parts.join("&") : "") + location.hash);
   }
   function readUrl() {
     var params = new URLSearchParams(location.search);
     GROUPS.forEach(function (g) {
-      (params.get(g) || "").split(",").forEach(function (p) {
-        var c = chips.filter(function (c) { return c.dataset.f === g && c.dataset.p === p; })[0];
-        if (!c) return;
-        if (g === "time") picked.time = [c.dataset.v];
-        else if (picked[g].indexOf(c.dataset.v) < 0) picked[g].push(c.dataset.v);
-        if (c.hidden) showAllCuisines();
-      });
+      var p = params.get(g);
+      var c = chips.filter(function (c) { return c.dataset.f === g && c.dataset.p === p; })[0];
+      if (c) picked[g] = [c.dataset.v];
     });
-  }
-
-  function showAllCuisines() {
-    chips.forEach(function (c) { c.hidden = false; });
-    var more = document.getElementById("filter-more");
-    if (more) more.remove();
   }
 
   function show() {
@@ -191,16 +182,12 @@
     filters.hidden = false;
     chips.forEach(function (c) {
       c.addEventListener("click", function () {
-        var g = c.dataset.f, v = c.dataset.v, i = picked[g].indexOf(v);
-        if (i >= 0) picked[g].splice(i, 1);
-        else if (g === "time") picked.time = [v]; // one time limit at a time
-        else picked[g].push(v);
+        var g = c.dataset.f, v = c.dataset.v;
+        picked[g] = picked[g][0] === v ? [] : [v]; // tap again to unpick; another chip replaces it
         writeUrl();
         show();
       });
     });
-    var more = document.getElementById("filter-more");
-    if (more) more.addEventListener("click", showAllCuisines);
     if (clearFilters) clearFilters.addEventListener("click", function () {
       GROUPS.forEach(function (g) { picked[g] = []; });
       writeUrl();

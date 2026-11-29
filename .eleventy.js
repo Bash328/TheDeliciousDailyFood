@@ -338,7 +338,9 @@ module.exports = function (eleventyConfig) {
   // [title, url, "35 min · 4 servings", cuisine, category, ingredient names].
   // Ingredient names come from the My Kitchen matcher, so "chicken" finds
   // every chicken recipe without shipping 3,000 ingredient lines.
-  eleventyConfig.addFilter("searchIndex", (recipes) =>
+  // picks = collections.quickPicks: each row ends with the slugs of the quick picks the
+  // recipe is in, for the homepage's Quick picks filter.
+  eleventyConfig.addFilter("searchIndex", (recipes, picks = []) =>
     JSON.stringify(
       (recipes || []).map((r) => {
         const c = r.data.recipeContent || {};
@@ -350,11 +352,14 @@ module.exports = function (eleventyConfig) {
         const ings = [...new Set([...k.n, ...k.o].flat().map((id) => kitchen.INGREDIENTS[id].name))]
           .filter((n) => !kitchen.STAPLES.includes(n))
           .join(", ");
-        // total (last) is the minutes for the homepage's "Ready in" filter; 0 when unknown
-        return [r.data.title, r.url, [time, serves].filter(Boolean).join(" · "), r.data.cuisine || "", r.data.category || "", ings, total];
+        const inPicks = picks.filter((p) => p.items.some((i) => i.url === r.url)).map((p) => p.slug);
+        return [r.data.title, r.url, [time, serves].filter(Boolean).join(" · "), r.data.cuisine || "", r.data.category || "", ings, inPicks];
       })
     )
   );
+
+  // How many recipes are in a category, for the homepage's Meal chips before search.json loads.
+  eleventyConfig.addFilter("categoryCount", (recipes, category) => recipes.filter((r) => r.data.category === category).length);
 
   // "/cuisine/thai/" when that cuisine has a page, otherwise "" (so the label stays plain text)
   eleventyConfig.addFilter("cuisinePage", (name, cuisines) => {
