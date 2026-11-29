@@ -1,11 +1,10 @@
-// Accounts on the public site: a "Save recipe" button on recipe pages, the
-// /account/ page (sign in, saved recipes, delete account), and syncing the
-// grocery list between devices. Talks to the API in ../api-worker.
+// Accounts on the public site: the /account/ page (sign in, delete account),
+// and syncing saved recipes (saved.js) and the grocery list between devices.
+// Talks to the API in ../api-worker.
 //
 // Loaded on every page by partials/app-script.njk, but only when
-// site.accountsApi is set. Until someone signs in, the only thing this does on
-// a page is add the Save button; it makes no network request, so visitors who
-// never sign in are never sent to the API.
+// site.accountsApi is set. Until someone signs in it makes no network request,
+// so visitors who never sign in are never sent to the API.
 //
 // Markup lives in the templates (account.njk) so it can be restyled freely;
 // this file only looks things up by id / data-attribute.
@@ -105,44 +104,50 @@
     });
   }
 
-  // ------------------------------------------------------------ save button
-  function initSaveButton() {
-    var row = document.querySelector(".pin-save-row");
-    var match = location.pathname.match(/^\/recipes\/([^/]+)\/?$/);
-    if (!row || !match) return;
-    var slug = decodeURIComponent(match[1]);
-    var saved = false;
+  // ---------------------------------------------------------- saved recipes
+  // Saves live on the device (saved.js). Signed in, each change is mirrored
+  // to the account, and on load the account's copy replaces the local one so
+  // a save made on another device shows up here.
+  var S = window.DDSaved;
+  var SAVED_DIRTY = "ddSavedDirty"; // "1" while a local save hasn't reached the server
 
-    var btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "btn save-btn";
-    row.appendChild(btn);
+  function diffSaved(local, remote) {
+    var calls = [];
+    local.forEach(function (s) { if (remote.indexOf(s) === -1) calls.push(api("/saved/" + encodeURIComponent(s), "PUT")); });
+    remote.forEach(function (s) { if (local.indexOf(s) === -1) calls.push(api("/saved/" + encodeURIComponent(s), "DELETE")); });
+    return Promise.all(calls);
+  }
 
-    function paint() {
-      btn.setAttribute("aria-pressed", saved ? "true" : "false");
-      btn.textContent = saved ? "Saved — tap to remove" : "Save recipe";
-    }
-    paint();
-
-    me().then(function (user) {
-      if (!user) return;
-      return api("/saved").then(function (data) {
-        saved = data.slugs.indexOf(slug) !== -1;
-        paint();
-      });
+  function syncSaved() {
+    if (!S || !signedIn) return;
+    api("/saved").then(function (remote) {
+      if (read(SAVED_DIRTY) !== "1") { S.replace(remote.slugs); return; }
+      return diffSaved(S.read(), remote.slugs).then(function () { write(SAVED_DIRTY, null); });
     }).catch(noop);
+  }
 
-    btn.addEventListener("click", function () {
-      if (!signedIn) { location.href = "/account/"; return; }
-      var want = !saved;
-      api("/saved/" + encodeURIComponent(slug), want ? "PUT" : "DELETE").then(function () {
-        saved = want;
-        paint();
-      }).catch(function () {
-        btn.textContent = signedIn ? "Couldn't save — try again" : "Sign in to save";
-      });
+  // Right after signing in: keep this device's saves AND the account's.
+  function mergeSavedOnSignIn() {
+    if (!S) return Promise.resolve();
+    return api("/saved").then(function (remote) {
+      var local = S.read();
+      var merged = local.concat(remote.slugs.filter(function (s) { return local.indexOf(s) === -1; }));
+      S.replace(merged);
+      return diffSaved(merged, remote.slugs);
     });
   }
+
+  if (S) {
+    window.addEventListener("dd:saved-changed", function (e) {
+      if (!signedIn) return;
+      api("/saved/" + encodeURIComponent(e.detail.slug), e.detail.saved ? "PUT" : "DELETE")
+        .catch(function () { write(SAVED_DIRTY, "1"); });
+    });
+  }
+
+  // The /saved/ page's sync card says "Sign in"; signed-in readers manage instead.
+  var accountLink = document.getElementById("saved-account-link");
+  if (accountLink && signedIn) accountLink.textContent = "Your account";
 
   // ----------------------------------------------------------- account page
   function initAccountPage() {
@@ -155,51 +160,11 @@
       for (var i = 0; i < panes.length; i++) panes[i].hidden = panes[i].getAttribute("data-view") !== name;
     }
 
-    var index = {};
-    try {
-      JSON.parse(document.getElementById("recipe-index").textContent).forEach(function (r) { index[r.slug] = r; });
-    } catch (e) { /* titles fall back to the slug */ }
-
-    function renderSaved(slugs) {
-      var list = document.getElementById("saved-list");
-      list.textContent = "";
-      document.getElementById("saved-empty").hidden = slugs.length > 0;
-      slugs.forEach(function (slug) {
-        var li = document.createElement("li");
-        var known = index[slug];
-        var label;
-        if (known) {
-          label = document.createElement("a");
-          label.href = known.url;
-        } else {
-          label = document.createElement("span");
-        }
-        label.textContent = known ? known.title : slug;
-        var remove = document.createElement("button");
-        remove.type = "button";
-        remove.className = "btn btn-small";
-        remove.textContent = "Remove";
-        remove.setAttribute("aria-label", "Remove " + label.textContent + " from saved recipes");
-        remove.addEventListener("click", function () {
-          api("/saved/" + encodeURIComponent(slug), "DELETE").then(function () { li.remove(); renderEmpty(); }).catch(function () {
-            say("Couldn't remove that one — please try again.");
-          });
-        });
-        li.appendChild(label);
-        li.appendChild(remove);
-        list.appendChild(li);
-      });
-    }
-    function renderEmpty() {
-      document.getElementById("saved-empty").hidden = document.getElementById("saved-list").children.length > 0;
-    }
-
     function showAccount() {
       me().then(function (user) {
         if (!user) { view("signed-out"); return; }
         document.getElementById("account-email").textContent = user.email;
         view("signed-in");
-        return api("/saved").then(function (data) { renderSaved(data.slugs); });
       }).catch(function () { say("Couldn't load your account — check your connection and reload."); });
     }
 
@@ -213,7 +178,7 @@
         signedIn = true;
         mePromise = null;
         write(SIGNED_IN, "1");
-        return mergeGroceryOnSignIn().catch(noop);
+        return Promise.all([mergeGroceryOnSignIn().catch(noop), mergeSavedOnSignIn().catch(noop)]);
       }).then(function () {
         say("");
         showAccount();
@@ -247,6 +212,7 @@
         mePromise = null;
         write(SIGNED_IN, null);
         write(DIRTY, null);
+        write(SAVED_DIRTY, null);
         say("You're signed out.");
         view("signed-out");
       });
@@ -259,6 +225,7 @@
         mePromise = null;
         write(SIGNED_IN, null);
         write(DIRTY, null);
+        write(SAVED_DIRTY, null);
         say("Your account and everything saved in it has been deleted.");
         view("signed-out");
       }).catch(function () { say("Couldn't delete the account — please try again."); });
@@ -266,6 +233,6 @@
   }
 
   syncGrocery();
-  initSaveButton();
+  syncSaved();
   initAccountPage();
 })();

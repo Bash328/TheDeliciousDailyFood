@@ -112,7 +112,7 @@
     {%- if recipeContent.servingsNumber %}
     <div class="fact"><span class="small-caps">{{ recipeContent.servingsUnit or "Servings" }}</span><b>{{ recipeContent.servingsNumber }}</b></div>
     {%- endif %}
-    {#- pin-save-row: app.js adds the "Save recipe" button to this row. -#}
+    {#- pin-save-row: saved.js adds the "Save recipe" button to this row. -#}
     <div class="actions pin-save-row">
       <a class="btn btn-solid" href="#recipe-body">Jump to recipe</a>
       {#- Shown by the scripts below only where they can work. -#}
@@ -191,6 +191,7 @@
 <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
 
 <script src="/grocery-list.js"></script>
+<script src="/saved.js?v={{ site.assetVersion }}"></script>
 <script>
 (function () {
   var btn = document.getElementById("grocery-add-btn");

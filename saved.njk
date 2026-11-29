@@ -1,0 +1,48 @@
+---
+layout: layouts/page.njk
+title: "Saved"
+description: "Your saved recipes, plus a way to share a recipe of your own."
+permalink: saved/
+eleventyExcludeFromCollections: true
+---
+{%- from "partials/card.njk" import thumb, meta -%}
+<p class="intro">Tap “Save recipe” on any recipe and it shows up here. Your saves stay on this device.</p>
+
+<section class="saved-section" aria-labelledby="saved-heading">
+  <h2 class="pick-heading" id="saved-heading">Saved recipes<span class="small-caps" id="saved-count">0</span></h2>
+  <p id="saved-empty" class="saved-empty">Nothing saved yet. Open any recipe and tap “Save recipe”.</p>
+  <ul id="saved-recipes" class="saved-recipes"></ul>
+  <noscript><p>Saved recipes need JavaScript turned on.</p></noscript>
+</section>
+
+{%- if site.submitEndpoint %}
+<section class="saved-card">
+  <h2>Share your recipe</h2>
+  <p>Got a dish everyone asks you for? Send it in and it could be featured on The Delicious Daily.</p>
+  <a class="btn btn-solid" href="/submit-recipe/">Submit a recipe</a>
+</section>
+{%- endif %}
+
+{%- if site.accountsApi %}
+<section class="saved-card">
+  <h2>Sync across devices</h2>
+  <p>Sign in with your email to keep your saved recipes and grocery list on every device.</p>
+  <a class="btn" href="/account/" id="saved-account-link">Sign in</a>
+</section>
+{%- endif %}
+
+{#- Every recipe's row, built here so photos go through the image step;
+    saved.js copies the saved ones into the list above. -#}
+<div id="saved-pool" hidden>
+  {%- for recipe in collections.recipes %}
+  <a class="row" href="{{ recipe.url }}">
+    <div class="row-text">
+      <h3>{{ recipe.data.title }}</h3>
+      <span class="meta">{{ meta(recipe) }}</span>
+    </div>
+    {{ thumb(recipe) }}
+  </a>
+  {%- endfor %}
+</div>
+
+<script src="/saved.js?v={{ site.assetVersion }}"></script>

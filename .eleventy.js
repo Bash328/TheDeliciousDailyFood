@@ -64,6 +64,7 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addPassthroughCopy("sprinkles.js");
   eleventyConfig.addPassthroughCopy("app.js");
   eleventyConfig.addPassthroughCopy("kitchen.js");
+  eleventyConfig.addPassthroughCopy("saved.js");
   eleventyConfig.addPassthroughCopy("search.js");
   // The bouquet easter egg lives in admin/ (its own deploy); the public search box loads the same file.
   eleventyConfig.addPassthroughCopy({ "admin/bloom.js": "bloom.js" });
@@ -76,7 +77,7 @@ module.exports = function (eleventyConfig) {
   // style.css wasn't (docs/PERFORMANCE-NOTES.md explains why not), because
   // terser is already in the tree for the HTML minifier above — no new
   // dependency, and the source keeps its comments either way.
-  const PASSTHROUGH_SCRIPTS = ["grocery-list.js", "sprinkles.js", "app.js", "kitchen.js", "search.js"];
+  const PASSTHROUGH_SCRIPTS = ["grocery-list.js", "sprinkles.js", "app.js", "kitchen.js", "search.js", "saved.js"];
   eleventyConfig.on("eleventy.after", async ({ dir }) => {
     const { minify } = require("terser");
     await Promise.all(
