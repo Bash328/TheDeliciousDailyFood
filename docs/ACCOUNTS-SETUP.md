@@ -1,6 +1,7 @@
 # Reader accounts — setup
 
-What it gives readers: **Continue with Google** on the [Account page](/account/),
+What it gives readers: **Continue with Google** in the *Sync across devices* card on the
+[Saved page](/saved/) (there is no separate Account tab; `/account/` forwards there),
 and their saved recipes and grocery list following them between devices.
 Without an account, saving still works, on that one device (`saved.js`).
 Nothing account-related shows on the site until the last step below.
@@ -10,7 +11,7 @@ Pieces:
 | Piece | Where | What it does |
 |---|---|---|
 | `api-worker/` | Cloudflare Worker at `api.thedeliciousdaily.com` + D1 database `delicious-daily` | Google sign-in, sessions, saved recipes, grocery list |
-| `app.js`, `account.njk` | the public site | The Account page, syncing saves and the grocery list |
+| `app.js`, `saved.njk` | the public site | The account card on /saved/, syncing saves and the grocery list |
 | Google Cloud | console.cloud.google.com (free) | The "Sign in with Google" client |
 
 Why a subdomain: the site and the API must share a registrable domain so the
@@ -55,7 +56,7 @@ sign-in cookie counts as "same-site". A `*.workers.dev` address won't work.
 
 - **What's stored:** the email address Google confirms (nothing else from
   Google), saved recipe names, the grocery list, and a hashed session token.
-  People can delete their account from `/account/`; that erases their rows.
+  People can delete their account from the Saved page; that erases their rows.
 - **Limits:** 500 saved recipes and 300 grocery items per person.
 - **Backups:** D1 has Time Travel (30-day point-in-time restore) on by default.
 - **Changing the site address:** update `ALLOWED_ORIGIN` and `SITE_URL` in
