@@ -14,7 +14,7 @@ ALLOWED_ORIGIN = "https://thedeliciousdaily.com"
 SITE_URL = "https://thedeliciousdaily.com"
 # From Google Cloud Console > APIs & Services > Credentials (the OAuth client).
 # Not a secret: it's in every sign-in link. Its secret is set with wrangler.
-GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_ID = "510320488069-bnmo7i33nrtiv9v0umr3vbrq1d43d1tt.apps.googleusercontent.com"
 
 [[d1_databases]]
 binding = "DB"
