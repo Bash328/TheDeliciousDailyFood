@@ -16,6 +16,12 @@ test("longest word wins", () => {
   assert.deepEqual(names("red pepper flakes").names, ["Chili flakes"]);
   assert.deepEqual(names("butternut squash").names, ["Pumpkin"]);
   assert.deepEqual(names("cream of chicken soup").names, ["Condensed soup"]);
+  assert.deepEqual(names("dried sweet potato noodles (dangmyeon)").names, ["Noodles"]);
+});
+
+test("a ', for the ...' note doesn't add ingredients", () => {
+  assert.deepEqual(names("chicken broth, for the chilli sauce").names, ["Chicken broth"]);
+  assert.deepEqual(names("kosher salt, for the meatballs").names, ["Salt"]);
 });
 
 test("no matches inside other words", () => {

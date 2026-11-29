@@ -28,7 +28,7 @@ recipeContent:
     - { amount: "1 tbsp", item: "bouillon powder" }
     - { amount: "2", item: "bay leaves" }
     - { amount: "3 cups", item: "long-grain parboiled rice (jasmine or basmati also work)" }
-    - { amount: "2 cups", item: "beef, vegetable or chicken broth" }
+    - { amount: "2 cups", item: "beef broth, vegetable broth or chicken broth" }
     - { amount: "1 1/2 cups", item: "water" }
   steps:
     - "Blend the onion, tomatoes, garlic, ginger, bell peppers and habaneros with about 1/4 cup water until smooth."
