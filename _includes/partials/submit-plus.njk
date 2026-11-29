@@ -1,0 +1,7 @@
+{#- The round + in the top bar: a shortcut to Submit a Recipe. Shown only while
+    submissions are open (site.submitEndpoint). -#}
+{%- if site.submitEndpoint %}
+<a class="round-btn" href="/submit-recipe/" aria-label="Submit a recipe" title="Submit a recipe"{% if page.url == "/submit-recipe/" %} aria-current="page"{% endif %}>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+</a>
+{%- endif %}

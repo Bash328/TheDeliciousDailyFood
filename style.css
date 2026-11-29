@@ -188,7 +188,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .brand { font-family: var(--serif); font-size: 1.625rem; }
 .brand em { color: var(--accent); }
 
-.theme-toggle {
+.theme-toggle, .round-btn {
   width: 44px;
   height: 44px;
   padding: 0;
@@ -202,7 +202,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease;
 }
-.theme-toggle svg { width: 20px; height: 20px; }
+.theme-toggle svg, .round-btn svg { width: 20px; height: 20px; }
 .theme-toggle .icon-sun { display: var(--icon-sun); }
 .theme-toggle .icon-moon { display: var(--icon-moon); }
 
@@ -830,7 +830,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 @media (hover: hover) {
   .btn:hover { background: var(--accent); color: var(--on-accent); }
   .btn-solid:hover { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-  .theme-toggle:hover { color: var(--accent); border-color: var(--accent); }
+  .theme-toggle:hover, .round-btn:hover { color: var(--accent); border-color: var(--accent); }
   .featured:hover h2 { color: var(--accent); }
   .courses a:hover .name { color: var(--accent); }
   .cuisine-chips a:hover, .cuisine-chips button:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--accent); color: var(--accent); }
@@ -890,7 +890,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     padding-bottom: 0;
     flex-wrap: nowrap;
   }
-  .theme-toggle { width: 40px; height: 40px; }
+  .theme-toggle, .round-btn { width: 40px; height: 40px; }
   .topbar-brand { display: inline-block; font-size: 1.5rem; line-height: 1; }
   .topbar-tagline, .topbar a.link { display: none; }
   .topbar-right { margin-left: auto; }
@@ -1094,7 +1094,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     --bg: #fff; --ink: #000; --ink-soft: #222; --ink-faint: #333;
     --rule: #bbb; --card-bg: #fff; --accent: #000; --on-accent: #fff;
   }
-  .dd-fx, .topbar, .pagebar, .tabbar, .home-nav, .site-footer, .theme-toggle, .actions, .cta, .more-recipes,
+  .dd-fx, .topbar, .pagebar, .tabbar, .home-nav, .site-footer, .theme-toggle, .round-btn, .actions, .cta, .more-recipes,
   .grocery-add-form, .grocery-actions, .grocery-share-status, .grocery-add-btn,
   .grocery-add-confirm, .ing-check, .grocery-remove, .page-head .eyebrow, .page-head .lede {
     display: none !important;
