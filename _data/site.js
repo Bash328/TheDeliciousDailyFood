@@ -23,7 +23,7 @@ module.exports = {
   // docs/ACCOUNTS-SETUP.md. Until this is filled in with the deployed API's URL
   // ("https://api.thedeliciousdaily.com"), no account button, link or script
   // appears anywhere on the site, and /account/ says accounts aren't open.
-  accountsApi: "",
+  accountsApi: "https://api.thedeliciousdaily.com",
   // Optional Cloudflare Turnstile site key for spam filtering on that form.
   // Leave empty to skip it — the widget isn't loaded at all when it's blank,
   // rather than rendering an error box with a placeholder key.
