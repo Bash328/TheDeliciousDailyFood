@@ -19,7 +19,7 @@ MAIL_FROM = "The Delicious Daily <login@thedeliciousdaily.com>"
 binding = "DB"
 database_name = "delicious-daily"
 # Printed by `wrangler d1 create delicious-daily` — paste it here.
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "c0caa974-8d8c-49ed-b30c-d370f0089a75"
 
 # Per-IP cap on "email me a link": 5 a minute.
 [[unsafe.bindings]]
