@@ -1,52 +1,65 @@
 # Reader accounts — setup
 
-What it gives readers: sign in with an emailed one-time link (no password), a
-**Save recipe** button on every recipe, and a grocery list that follows them
-between devices. Nothing is switched on until the last step below.
+What it gives readers: **Continue with Google** on the [Account page](/account/),
+and their saved recipes and grocery list following them between devices.
+Without an account, saving still works, on that one device (`saved.js`).
+Nothing account-related shows on the site until the last step below.
 
 Pieces:
 
 | Piece | Where | What it does |
 |---|---|---|
-| `api-worker/` | Cloudflare Worker at `api.thedeliciousdaily.com` + D1 database | Sign-in, sessions, saved recipes, grocery list |
-| `app.js`, `account.njk` | the public site | Save button, the `/account/` page, grocery sync |
-| Resend | resend.com (free tier) | Sends the sign-in emails |
+| `api-worker/` | Cloudflare Worker at `api.thedeliciousdaily.com` + D1 database `delicious-daily` | Google sign-in, sessions, saved recipes, grocery list |
+| `app.js`, `account.njk` | the public site | The Account page, syncing saves and the grocery list |
+| Google Cloud | console.cloud.google.com (free) | The "Sign in with Google" client |
 
 Why a subdomain: the site and the API must share a registrable domain so the
 sign-in cookie counts as "same-site". A `*.workers.dev` address won't work.
 
-## One-time setup (you do this; needs your accounts)
+## Already done
 
-Run the `wrangler` commands from the `api-worker/` folder, and keep the
-`--config wrangler.toml` on each one: without it wrangler finds the repo-root
-`wrangler.jsonc` (the admin site) instead. First time only: `npx wrangler login`.
+- The D1 database `delicious-daily` exists and its tables are created
+  (`schema.sql`); its id is in `api-worker/wrangler.toml`.
+- The worker is deployed: `https://api.thedeliciousdaily.com/me` answers
+  `{"error":"not signed in"}`.
 
-1. **Resend** — sign up at resend.com → Domains → add `thedeliciousdaily.com`
-   and add the DNS records it shows (in Cloudflare DNS) → API Keys → create one.
-2. **Create the database:** `npx wrangler d1 create delicious-daily`. Copy the
-   `database_id` it prints into `api-worker/wrangler.toml`.
-3. **Create the tables:**
-   `npx wrangler d1 execute delicious-daily --remote --file=schema.sql --config wrangler.toml`
-4. **Set the secrets:**
-   `npx wrangler secret put RESEND_API_KEY --config wrangler.toml` (paste the key).
-   Optional, once Turnstile is on: `npx wrangler secret put TURNSTILE_SECRET_KEY --config wrangler.toml`.
-5. **Deploy:** `npx wrangler deploy --config wrangler.toml`. Cloudflare creates the
-   `api.thedeliciousdaily.com` DNS record itself. Check
-   `https://api.thedeliciousdaily.com/me` answers `{"error":"not signed in"}`.
-6. **Switch it on:** in `_data/site.js` set
+## Google setup (you do this; needs your Google account)
+
+1. Go to **console.cloud.google.com**, create a project (e.g. "The Delicious
+   Daily").
+2. **APIs & Services → OAuth consent screen** (may be called "Google Auth
+   Platform"): User type **External**. App name *The Delicious Daily*, your
+   support email, app domain `thedeliciousdaily.com`, privacy policy
+   `https://thedeliciousdaily.com/privacy-policy/`, authorised domain
+   `thedeliciousdaily.com`. Scopes: only the basic ones (`openid`, `email`).
+3. **Publish the app** (Audience → *Publish app* / "In production"). Until you
+   do, only test users you list can sign in. With just the basic scopes Google
+   doesn't need to review it.
+4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   type **Web application**. Under *Authorised redirect URIs* add exactly:
+   `https://api.thedeliciousdaily.com/auth/google/callback`
+   (no JavaScript origins needed). Create it.
+5. Copy the **Client ID** (ends in `.apps.googleusercontent.com`) into
+   `GOOGLE_CLIENT_ID` in `api-worker/wrangler.toml`. It isn't secret.
+6. Set the **Client secret** yourself, from the `api-worker/` folder, and paste
+   it when asked (it never goes in git or a chat):
+   `npx wrangler secret put GOOGLE_CLIENT_SECRET --config wrangler.toml`
+7. **Deploy:** `npx wrangler deploy --config wrangler.toml` (from `api-worker/`).
+8. **Switch it on:** in `_data/site.js` set
    `accountsApi: "https://api.thedeliciousdaily.com"`, commit and push. The
-   Account link, the Save buttons and grocery sync appear after the deploy.
-7. **Try it:** open the site, tap Account, sign in with your own email, save a
-   recipe, add a grocery item, then sign in on your phone and check both are there.
+   Account link and syncing appear after the deploy.
+9. **Try it:** open the site, tap Account → Continue with Google, save a recipe,
+   add a grocery item, then sign in on your phone and check both are there.
 
 ## Things to know
 
-- **Limits:** 5 sign-in emails an hour per address, 5 requests a minute per IP,
-  500 saved recipes and 300 grocery items per person. Turn on Turnstile
-  (`docs/TODO.md`) and it protects this form too, with the same site key.
-- **Privacy:** the policy already describes accounts. Users can delete their
-  account from `/account/`; that erases their rows.
+- **What's stored:** the email address Google confirms (nothing else from
+  Google), saved recipe names, the grocery list, and a hashed session token.
+  People can delete their account from `/account/`; that erases their rows.
+- **Limits:** 500 saved recipes and 300 grocery items per person.
 - **Backups:** D1 has Time Travel (30-day point-in-time restore) on by default.
 - **Changing the site address:** update `ALLOWED_ORIGIN` and `SITE_URL` in
-  `api-worker/wrangler.toml` and redeploy, or sign-in will be refused.
-- **Tests:** `npm test` runs the API against a real SQLite database (Node 22.5+).
+  `api-worker/wrangler.toml` and redeploy. Changing the API's address also
+  means updating the redirect URI in Google (step 4).
+- **Tests:** `npm test` runs the API against a real SQLite database (Node 22.5+),
+  with Google's side faked.

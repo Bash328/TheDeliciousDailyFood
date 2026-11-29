@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
+import { createHash } from "node:crypto";
 import worker from "./worker.js";
 
 const ORIGIN = "https://site.test";
@@ -24,19 +25,22 @@ function fakeD1() {
   };
 }
 
-// Each test gets its own database and its own "inbox" (what would be emailed).
+// Each test gets its own database and a stand-in for Google's token endpoint,
+// which answers with an id_token for whatever `google.claims` holds.
 function setup() {
   const env = {
     DB: fakeD1(),
     ALLOWED_ORIGIN: ORIGIN,
     SITE_URL: ORIGIN,
-    MAIL_FROM: "x <login@site.test>",
-    RESEND_API_KEY: "k",
+    GOOGLE_CLIENT_ID: "cid.apps.googleusercontent.com",
+    GOOGLE_CLIENT_SECRET: "secret",
   };
-  const inbox = [];
+  const google = { claims: null, requests: [], status: 200 };
   globalThis.fetch = async (url, init) => {
-    inbox.push(JSON.parse(init.body));
-    return new Response("{}");
+    google.requests.push({ url: String(url), body: new URLSearchParams(init.body) });
+    const part = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
+    const idToken = `${part({ alg: "RS256" })}.${part(google.claims)}.sig`;
+    return new Response(JSON.stringify({ id_token: idToken }), { status: google.status });
   };
   const call = (method, path, { body, cookie, origin = ORIGIN } = {}) =>
     worker.fetch(
@@ -51,25 +55,94 @@ function setup() {
       }),
       env
     );
-  // Request a link, read it out of the "email", trade it for a session cookie.
-  async function signIn(email = "cook@example.com") {
-    await call("POST", "/auth/request", { body: { email } });
-    const token = inbox.at(-1).text.match(/#token=([\w-]+)/)[1];
-    const res = await call("POST", "/auth/verify", { body: { token } });
-    return { token, res, cookie: res.headers.get("Set-Cookie")?.split(";")[0] };
+  const claimsFor = (email) => ({
+    iss: "https://accounts.google.com",
+    aud: env.GOOGLE_CLIENT_ID,
+    exp: Math.floor(Date.now() / 1000) + 3600,
+    email,
+    email_verified: true,
+  });
+  // Start at /auth/google, "come back" from Google with its state, end with a session.
+  async function signIn(email = "cook@example.com", { claims, state } = {}) {
+    const start = await call("GET", "/auth/google");
+    const to = new URL(start.headers.get("Location"));
+    const oauth = start.headers.get("Set-Cookie").split(";")[0];
+    google.claims = claims || claimsFor(email);
+    const res = await call("GET", `/auth/google/callback?code=abc&state=${state ?? to.searchParams.get("state")}`, { cookie: oauth });
+    const session = res.headers.getSetCookie().find((c) => c.startsWith("dd_session=") && !c.startsWith("dd_session=;"));
+    return { start, to, res, cookie: session && session.split(";")[0], result: res.headers.get("Location").split("#")[1] };
   }
-  return { env, inbox, call, signIn };
+  return { env, google, call, signIn, claimsFor };
 }
 
-test("a sign-in link works once and then the session is recognised", async () => {
-  const { call, signIn } = setup();
-  const { token, res, cookie } = await signIn();
-  assert.equal(res.status, 200);
-  assert.match(res.headers.get("Set-Cookie"), /HttpOnly.*Secure/);
+test("signing in with Google starts a session and lands on the account page", async () => {
+  const { call, signIn, google } = setup();
+  const { to, res, cookie, result } = await signIn("Cook@Example.com");
+  assert.equal(to.origin + to.pathname, "https://accounts.google.com/o/oauth2/v2/auth");
+  assert.equal(to.searchParams.get("redirect_uri"), "https://api.test/auth/google/callback");
+  assert.equal(to.searchParams.get("code_challenge_method"), "S256");
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get("Location"), ORIGIN + "/account/#signed-in");
+  assert.equal(result, "signed-in");
+  assert.match(res.headers.getSetCookie().join(" | "), /dd_session=.*HttpOnly.*Secure/);
   assert.equal((await (await call("GET", "/me", { cookie })).json()).email, "cook@example.com");
 
-  const again = await call("POST", "/auth/verify", { body: { token } });
-  assert.equal(again.status, 400); // already used
+  // The code was traded with our secret and the PKCE verifier matching the challenge.
+  const sent = google.requests.at(-1).body;
+  assert.equal(sent.get("client_secret"), "secret");
+  const challenge = createHash("sha256").update(sent.get("code_verifier")).digest("base64url");
+  assert.equal(challenge, to.searchParams.get("code_challenge"));
+});
+
+test("signing in again with the same Google email is the same account", async () => {
+  const { call, signIn, env } = setup();
+  const a = await signIn("cook@example.com");
+  await call("PUT", "/saved/banana-bread", { cookie: a.cookie });
+  const b = await signIn("cook@example.com");
+  assert.deepEqual((await (await call("GET", "/saved", { cookie: b.cookie })).json()).slugs, ["banana-bread"]);
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first()).n, 1);
+});
+
+test("a callback with the wrong state, or no sign-in started, is refused", async () => {
+  const { call, signIn, env } = setup();
+  const forged = await signIn("victim@example.com", { state: "attacker" });
+  assert.equal(forged.result, "error=expired");
+  assert.equal(forged.cookie, undefined);
+  const noCookie = await call("GET", "/auth/google/callback?code=abc&state=x");
+  assert.equal(noCookie.headers.get("Location"), ORIGIN + "/account/#error=expired");
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first()).n, 0);
+});
+
+test("a token for another app, from another issuer, expired, or with an unverified email is refused", async () => {
+  const { signIn, claimsFor, env } = setup();
+  const bad = [
+    { ...claimsFor("a@example.com"), aud: "someone-else" },
+    { ...claimsFor("a@example.com"), iss: "https://evil.test" },
+    { ...claimsFor("a@example.com"), exp: 1 },
+    { ...claimsFor("a@example.com"), email_verified: false },
+    { ...claimsFor("not-an-email") },
+  ];
+  for (const claims of bad) {
+    const r = await signIn("a@example.com", { claims });
+    assert.equal(r.result, "error=failed", JSON.stringify(claims));
+    assert.equal(r.cookie, undefined);
+  }
+  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first()).n, 0);
+});
+
+test("backing out at Google, Google refusing the code, or no Google setup goes back with a message", async () => {
+  const { call, signIn, google, env } = setup();
+  const start = await call("GET", "/auth/google");
+  const oauth = start.headers.get("Set-Cookie").split(";")[0];
+  const cancelled = await call("GET", "/auth/google/callback?error=access_denied", { cookie: oauth });
+  assert.equal(cancelled.headers.get("Location"), ORIGIN + "/account/#error=cancelled");
+
+  google.status = 400;
+  assert.equal((await signIn()).result, "error=failed");
+
+  env.GOOGLE_CLIENT_SECRET = "";
+  const off = await call("GET", "/auth/google");
+  assert.equal(off.headers.get("Location"), ORIGIN + "/account/#error=unavailable");
 });
 
 test("signed-out requests are refused", async () => {
@@ -79,36 +152,11 @@ test("signed-out requests are refused", async () => {
   assert.equal((await call("GET", "/grocery")).status, 401);
 });
 
-test("a link that doesn't exist or is expired is refused", async () => {
-  const { call, env, inbox } = setup();
-  assert.equal((await call("POST", "/auth/verify", { body: { token: "nope" } })).status, 400);
-  await call("POST", "/auth/request", { body: { email: "a@b.co" } });
-  const token = inbox.at(-1).text.match(/#token=([\w-]+)/)[1];
-  await env.DB.prepare("UPDATE login_tokens SET expires_at = 1").run();
-  assert.equal((await call("POST", "/auth/verify", { body: { token } })).status, 400);
-});
-
 test("changing data from another site's page is refused", async () => {
   const { call, signIn } = setup();
   const { cookie } = await signIn();
   assert.equal((await call("PUT", "/saved/banana-bread", { cookie, origin: "https://evil.test" })).status, 403);
   assert.equal((await call("PUT", "/saved/banana-bread", { cookie, origin: null })).status, 403);
-});
-
-test("a bad email is refused, and an address can only be mailed 5 times an hour", async () => {
-  const { call, inbox } = setup();
-  assert.equal((await call("POST", "/auth/request", { body: { email: "not-an-email" } })).status, 400);
-  for (let i = 0; i < 8; i++) {
-    const res = await call("POST", "/auth/request", { body: { email: "victim@example.com" } });
-    assert.equal(res.status, 200); // same answer every time
-  }
-  assert.equal(inbox.length, 5);
-});
-
-test("an account only exists after the link is used", async () => {
-  const { call, env } = setup();
-  await call("POST", "/auth/request", { body: { email: "stranger@example.com" } });
-  assert.equal((await env.DB.prepare("SELECT COUNT(*) AS n FROM users").first()).n, 0);
 });
 
 test("saving and un-saving recipes, and refusing junk slugs", async () => {

@@ -5,7 +5,7 @@ description: "How The Delicious Daily collects, uses, and protects information f
 permalink: privacy-policy/
 ---
 
-*Last updated: November 22, 2026*
+*Last updated: November 29, 2026*
 
 This Privacy Policy explains what information The Delicious Daily
 ("this site", "we") collects from visitors, how it's used, and the choices
@@ -32,9 +32,9 @@ including:
   address. To have a submission removed, use the [Contact page](/contact/).
 - **Reader accounts.** If you create an account, we store your email address,
   the recipes you save, and your synced grocery list, so you can use them on
-  more than one device. You sign in with a one-time link emailed to you
-  (sent through Resend); there is no password. A cookie keeps you signed in for
-  30 days. The data is held in Cloudflare's database. You can delete your
+  more than one device. You sign in with your Google account; Google tells us
+  only your email address (not your name, photo or contacts), and we never see
+  your Google password. A cookie keeps you signed in for 30 days. The data is held in Cloudflare's database. You can delete your
   account, and everything stored in it, at any time from the
   [Account page](/account/). We don't use your email for anything except signing
   you in.
@@ -47,7 +47,8 @@ including:
 - **Grocery list data** you build on the [Grocery List
   tool](/tools/grocery-list/) is stored only in your own browser's
   local storage — it is never sent to us or to any server. The same goes
-  for the ingredients you pick in [My Kitchen](/my-kitchen/).
+  for the ingredients you pick in [My Kitchen](/my-kitchen/) and the recipes
+  you [save](/saved/), unless you sign in to sync them.
 
 This site does not currently run advertising or participate in any
 affiliate programs. If that changes, this policy will be updated to

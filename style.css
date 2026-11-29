@@ -583,6 +583,9 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .saved-card .btn-solid { color: var(--on-accent); } /* beat .page-content a's accent text */
 
 /* Account */
+/* Google's own look for its sign-in button: white, the colour G, plain case. */
+.page-content a.google-btn { display: inline-flex; align-items: center; gap: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; text-transform: none; letter-spacing: normal; font: 500 1rem var(--sans); }
+.page-content a.google-btn:hover { opacity: 1; background: #f2f2f2; color: #1f1f1f; border-color: #dadce0; }
 #account .btn { margin: 0 8px 8px 0; }
 #account-status { font-size: 0.9375rem; color: var(--ink-soft); min-height: 1.4em; }
 

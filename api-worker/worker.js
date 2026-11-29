@@ -1,25 +1,30 @@
-// Accounts API for the public site: passwordless email sign-in, saved recipes,
-// and a grocery list that follows you between devices.
+// Accounts API for the public site: sign in with Google, saved recipes, and a
+// grocery list that follows you between devices.
 //
 // Deploy as its own Cloudflare Worker on api.thedeliciousdaily.com, with a D1
 // database (schema.sql). Full walkthrough: ../docs/ACCOUNTS-SETUP.md
 //
-//   POST   /auth/request   { email, turnstileToken? }  emails a one-time link
-//   POST   /auth/verify    { token }                    trades it for a session
+//   GET    /auth/google            sends the browser to Google's sign-in
+//   GET    /auth/google/callback   Google sends it back here; we start a session
+//                                  and return to the site's /account/ page
 //   POST   /auth/logout
 //   GET    /me             DELETE /me   (deletes the account and its data)
 //   GET    /saved          PUT|DELETE /saved/:slug
 //   GET    /grocery        PUT /grocery  { items: [{ text, checked }] }
 //
-// Sign-in links carry the token in the URL *fragment* (#token=...), which
-// browsers never send to a server, and the page trades it with a POST — so a
-// mail scanner that "clicks" the link can't use it up.
+// Google sign-in is the standard "authorization code" flow with PKCE: a random
+// state (stops someone else's sign-in being forced on you) and a code verifier
+// ride in a short-lived cookie, and the code Google returns is traded for the
+// person's email directly with Google, using our client secret.
 
 const SESSION_COOKIE = "dd_session";
-const TOKEN_TTL = 15 * 60; // seconds a sign-in link works
+const OAUTH_COOKIE = "dd_oauth";
 const SESSION_TTL = 30 * 24 * 3600;
-const MAX_EMAILS_PER_HOUR = 5; // per address, so nobody can mail-bomb a stranger
+const OAUTH_TTL = 10 * 60; // seconds to finish signing in at Google
 const LIMITS = { saved: 500, groceryItems: 300, groceryText: 200, bodyBytes: 64 * 1024 };
+const GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth";
+const GOOGLE_TOKEN = "https://oauth2.googleapis.com/token";
+const GOOGLE_ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SLUG = /^[A-Za-z0-9_-]{1,100}$/;
@@ -55,22 +60,37 @@ async function sha256(text) {
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+
 function randomToken() {
-  const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  return b64url(crypto.getRandomValues(new Uint8Array(32)));
 }
 
 function cookie(value, maxAge) {
   return `${SESSION_COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
 }
 
-function readCookie(request) {
+// Lax, so it comes back on Google's top-level redirect to the callback.
+function oauthCookie(value, maxAge) {
+  return `${OAUTH_COOKIE}=${value}; HttpOnly; Secure; SameSite=Lax; Path=/auth/google; Max-Age=${maxAge}`;
+}
+
+function readCookie(request, name = SESSION_COOKIE) {
   for (const part of (request.headers.get("Cookie") || "").split(";")) {
     const [k, ...rest] = part.trim().split("=");
-    if (k === SESSION_COOKIE) return rest.join("=");
+    if (k === name) return rest.join("=");
   }
   return null;
 }
+
+function redirect(location, cookies = []) {
+  const headers = new Headers({ Location: location, "Cache-Control": "no-store" });
+  for (const c of cookies) headers.append("Set-Cookie", c);
+  return new Response(null, { status: 302, headers });
+}
+
+// Sign-in always ends on the site's account page; the #fragment says how it went.
+const backToSite = (env, result, cookies) => redirect(`${env.SITE_URL}/account/#${result}`, cookies);
 
 // Errors are thrown as ready-made Responses and caught once, in fetch().
 async function readJson(request, env) {
@@ -98,92 +118,85 @@ async function currentUser(request, env) {
   return user;
 }
 
-async function sendLoginEmail(env, to, link) {
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: env.MAIL_FROM,
-      to: [to],
-      subject: "Your sign-in link for The Delicious Daily",
-      text:
-        "Open this link to sign in. It works once and expires in 15 minutes:\n\n" +
-        `${link}\n\nIf you didn't ask for this, you can ignore this email.`,
-    }),
+async function startGoogle(request, env) {
+  if (!env.GOOGLE_CLIENT_ID || !env.GOOGLE_CLIENT_SECRET) return backToSite(env, "error=unavailable");
+  const state = randomToken();
+  const verifier = randomToken();
+  const challenge = b64url(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))));
+  const url = new URL(GOOGLE_AUTH);
+  url.search = new URLSearchParams({
+    client_id: env.GOOGLE_CLIENT_ID,
+    redirect_uri: new URL("/auth/google/callback", request.url).href,
+    response_type: "code",
+    scope: "openid email",
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    prompt: "select_account",
   });
-  if (!res.ok) throw new Error(`mail failed: ${res.status} ${await res.text()}`);
+  return redirect(url.href, [oauthCookie(`${state}.${verifier}`, OAUTH_TTL)]);
 }
 
-async function verifyTurnstile(env, token, ip) {
-  if (!env.TURNSTILE_SECRET_KEY) return true; // not configured, skip the check
-  if (!token) return false;
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+// The id_token's middle part, as JSON (or null).
+function tokenClaims(idToken) {
+  try {
+    const part = String(idToken).split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(part + "=".repeat((4 - (part.length % 4)) % 4)));
+  } catch {
+    return null;
+  }
+}
+
+async function googleCallback(request, env) {
+  const params = new URL(request.url).searchParams;
+  const [state, verifier] = (readCookie(request, OAUTH_COOKIE) || "").split(".");
+  const done = (result, cookies = []) => backToSite(env, result, [...cookies, oauthCookie("", 0)]);
+
+  if (params.get("error")) return done("error=cancelled"); // they backed out at Google
+  if (!state || !verifier || params.get("state") !== state || !params.get("code")) return done("error=expired");
+
+  const res = await fetch(GOOGLE_TOKEN, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: token, remoteip: ip || "" }),
+    body: new URLSearchParams({
+      code: params.get("code"),
+      client_id: env.GOOGLE_CLIENT_ID,
+      client_secret: env.GOOGLE_CLIENT_SECRET,
+      redirect_uri: new URL("/auth/google/callback", request.url).href,
+      grant_type: "authorization_code",
+      code_verifier: verifier,
+    }),
   });
-  return !!(await res.json()).success;
-}
-
-async function requestLink(request, env) {
-  const body = await readJson(request, env);
-  const email = String(body.email || "").trim().toLowerCase();
-  if (email.length > 254 || !EMAIL.test(email)) {
-    throw json(env, { error: "invalid email", message: "That doesn't look like an email address." }, 400);
+  if (!res.ok) {
+    console.error("google token exchange failed:", res.status, await res.text());
+    return done("error=failed");
   }
-
-  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-  // Fails open if the binding is missing (an older deploy), like the submission worker.
-  if (env.AUTH_RATE_LIMIT && typeof env.AUTH_RATE_LIMIT.limit === "function") {
-    const { success } = await env.AUTH_RATE_LIMIT.limit({ key: ip });
-    if (!success) {
-      throw json(env, { error: "rate limited", message: "Too many tries — please wait a minute." }, 429);
-    }
-  }
-  if (!(await verifyTurnstile(env, body.turnstileToken, ip))) {
-    throw json(env, { error: "spam check failed", message: "The spam check didn't pass — please try again." }, 400);
-  }
-
-  const t = now();
-  const sent = await env.DB.prepare("SELECT COUNT(*) AS n FROM login_tokens WHERE email = ? AND created_at > ?")
-    .bind(email, t - 3600)
-    .first();
-  // Over the cap: say "ok" anyway and send nothing, so the answer never reveals
-  // anything about an address and a victim's inbox can't be flooded.
-  if (sent.n < MAX_EMAILS_PER_HOUR) {
-    const token = randomToken();
-    await env.DB.prepare("INSERT INTO login_tokens (hash, email, created_at, expires_at) VALUES (?, ?, ?, ?)")
-      .bind(await sha256(token), email, t, t + TOKEN_TTL)
-      .run();
-    await sendLoginEmail(env, email, `${env.SITE_URL}/account/#token=${token}`);
-  }
-
-  // Housekeeping, so these tables don't grow forever.
-  await env.DB.prepare("DELETE FROM login_tokens WHERE expires_at < ?").bind(t).run();
-  await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(t).run();
-  return json(env, { ok: true });
-}
-
-async function verifyLink(request, env) {
-  const body = await readJson(request, env);
-  // One statement both checks and spends the token, so two tabs racing can't both win.
-  const row = await env.DB.prepare("DELETE FROM login_tokens WHERE hash = ? AND expires_at > ? RETURNING email")
-    .bind(await sha256(String(body.token || "")), now())
-    .first();
-  if (!row) {
-    throw json(env, { error: "bad link", message: "That link has expired or was already used. Ask for a new one." }, 400);
+  // This came straight from Google over HTTPS in exchange for our secret, so the
+  // signature needn't be re-checked (OpenID Connect Core 3.1.3.7); the fields do.
+  const claims = tokenClaims((await res.json()).id_token);
+  const email = String((claims && claims.email) || "").toLowerCase();
+  if (
+    !claims ||
+    claims.aud !== env.GOOGLE_CLIENT_ID ||
+    !GOOGLE_ISSUERS.includes(claims.iss) ||
+    !(claims.exp > now()) ||
+    !(claims.email_verified === true || claims.email_verified === "true") ||
+    email.length > 254 ||
+    !EMAIL.test(email)
+  ) {
+    return done("error=failed");
   }
 
   await env.DB.prepare("INSERT INTO users (id, email, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO NOTHING")
-    .bind(crypto.randomUUID(), row.email, now())
+    .bind(crypto.randomUUID(), email, now())
     .run();
-  const user = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(row.email).first();
-
+  const user = await env.DB.prepare("SELECT id FROM users WHERE email = ?").bind(email).first();
   const session = randomToken();
   await env.DB.prepare("INSERT INTO sessions (hash, user_id, expires_at) VALUES (?, ?, ?)")
     .bind(await sha256(session), user.id, now() + SESSION_TTL)
     .run();
-  return json(env, { ok: true, email: row.email }, 200, { "Set-Cookie": cookie(session, SESSION_TTL) });
+  await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now()).run(); // housekeeping
+  return done("signed-in", [cookie(session, SESSION_TTL)]);
 }
 
 async function logout(request, env) {
@@ -259,8 +272,15 @@ async function route(request, env) {
   const { pathname } = new URL(request.url);
   const method = request.method;
 
-  if (method === "POST" && pathname === "/auth/request") return requestLink(request, env);
-  if (method === "POST" && pathname === "/auth/verify") return verifyLink(request, env);
+  if (method === "GET" && pathname === "/auth/google") return startGoogle(request, env);
+  if (method === "GET" && pathname === "/auth/google/callback") {
+    try {
+      return await googleCallback(request, env);
+    } catch (err) {
+      console.error("google sign-in error:", err && err.stack ? err.stack : String(err));
+      return backToSite(env, "error=failed", [oauthCookie("", 0)]);
+    }
+  }
   if (method === "POST" && pathname === "/auth/logout") return logout(request, env);
   if (pathname === "/me") {
     if (method === "GET") return json(env, { email: (await currentUser(request, env)).email });

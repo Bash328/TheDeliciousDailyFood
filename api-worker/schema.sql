@@ -1,24 +1,15 @@
 -- Run once: npx wrangler d1 execute delicious-daily --remote --file=schema.sql
 -- Safe to run again (IF NOT EXISTS).
 
--- An account exists only after someone clicks a sign-in link, so typing a
--- stranger's address into the form never creates a row for it.
+-- One row per person who has signed in with Google, keyed by their email.
 CREATE TABLE IF NOT EXISTS users (
   id TEXT PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
   created_at INTEGER NOT NULL
 );
 
--- Only a SHA-256 of each token is stored, so a copy of this table can't be
--- used to sign in.
-CREATE TABLE IF NOT EXISTS login_tokens (
-  hash TEXT PRIMARY KEY,
-  email TEXT NOT NULL,
-  created_at INTEGER NOT NULL,
-  expires_at INTEGER NOT NULL
-);
-CREATE INDEX IF NOT EXISTS login_tokens_email ON login_tokens (email, created_at);
-
+-- Only a SHA-256 of each session token is stored, so a copy of this table
+-- can't be used to sign in.
 CREATE TABLE IF NOT EXISTS sessions (
   hash TEXT PRIMARY KEY,
   user_id TEXT NOT NULL,

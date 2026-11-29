@@ -168,43 +168,31 @@
       }).catch(function () { say("Couldn't load your account — check your connection and reload."); });
     }
 
-    // Arriving from the emailed link: the token is in the #fragment.
-    var token = (location.hash.match(/token=([\w-]+)/) || [])[1];
-    if (token) {
-      history.replaceState(null, "", location.pathname);
+    // Back from Google: the API sends people here with #signed-in or #error=...
+    var ERRORS = {
+      cancelled: "Sign-in was cancelled. Try again whenever you like.",
+      expired: "That sign-in took too long or was started in another tab. Please try again.",
+      unavailable: "Signing in isn't available right now. Please try again later.",
+      failed: "Couldn't sign you in with Google. Please try again.",
+    };
+    var hash = location.hash.slice(1);
+    if (hash) history.replaceState(null, "", location.pathname);
+    if (hash === "signed-in") {
       view("none");
       say("Signing you in…");
-      api("/auth/verify", "POST", { token: token }).then(function () {
-        signedIn = true;
-        mePromise = null;
-        write(SIGNED_IN, "1");
-        return Promise.all([mergeGroceryOnSignIn().catch(noop), mergeSavedOnSignIn().catch(noop)]);
-      }).then(function () {
+      signedIn = true;
+      mePromise = null;
+      write(SIGNED_IN, "1");
+      // Keep what's on this device AND what's already on the account.
+      Promise.all([mergeGroceryOnSignIn().catch(noop), mergeSavedOnSignIn().catch(noop)]).then(function () {
         say("");
         showAccount();
-      }).catch(function (err) {
-        say((err.body && err.body.message) || "Couldn't sign you in — check your connection and try again.");
-        view("signed-out");
       });
     } else {
+      var err = (hash.match(/^error=(\w+)$/) || [])[1];
+      if (err) say(ERRORS[err] || ERRORS.failed);
       showAccount();
     }
-
-    var form = document.getElementById("login-form");
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var button = form.querySelector("button[type=submit]");
-      button.disabled = true;
-      say("Sending…");
-      var captcha = window.turnstile && form.querySelector(".cf-turnstile") ? window.turnstile.getResponse() || "" : "";
-      api("/auth/request", "POST", { email: form.email.value, turnstileToken: captcha }).then(function () {
-        say("");
-        view("link-sent");
-      }).catch(function (err) {
-        say((err.body && err.body.message) || "Couldn't send that — please try again in a moment.");
-        if (window.turnstile) window.turnstile.reset();
-      }).then(function () { button.disabled = false; });
-    });
 
     document.getElementById("logout-btn").addEventListener("click", function () {
       api("/auth/logout", "POST").catch(noop).then(function () {
