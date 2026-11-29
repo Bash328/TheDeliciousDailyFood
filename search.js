@@ -147,8 +147,17 @@
   function syncClear() { if (clearBtn) clearBtn.hidden = !input.value; }
   if (clearBtn) clearBtn.addEventListener("click", function () { input.value = ""; syncClear(); show(); input.focus(); });
   input.addEventListener("input", syncClear);
-  // A small surprise: searching for "paulette" opens a bouquet (same one as in the admin).
-  // bloom.js is only fetched at that moment, so the page weighs exactly what it did.
+  // A small surprise for one person (same one as in the admin). bloom.js is only
+  // fetched at that moment, so the page weighs exactly what it did.
+  // Opens for one word only, stored as a salted SHA-256 so it isn't readable here.
+  var BLOOM = "4786217984a1dba2af4e5cc5eb5513a1ac83e6c430dc4ee303e2609df008f8e8";
+  function isBloomWord(text, cb) {
+    if (text.length < 4 || text.length > 24 || !window.crypto || !crypto.subtle || !window.TextEncoder) return cb(false);
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode("dd-bloom:" + text)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      cb(hex === BLOOM);
+    }, function () { cb(false); });
+  }
   var bloomArmed = true, bloomLoading = false;
   function bloom() {
     if (window.Bloom) { window.Bloom.open(); return; }
@@ -161,10 +170,14 @@
     document.head.appendChild(tag);
   }
   input.addEventListener("input", function () {
-    if (input.value.trim().toLowerCase() !== "paulette") { bloomArmed = true; return; }
-    if (!bloomArmed) return;
-    bloomArmed = false;
-    bloom();
+    var typed = input.value.trim().toLowerCase();
+    isBloomWord(typed, function (hit) {
+      if (input.value.trim().toLowerCase() !== typed) return; // typing moved on while hashing
+      if (!hit) { bloomArmed = true; return; }
+      if (!bloomArmed) return;
+      bloomArmed = false;
+      bloom();
+    });
   });
 
   input.addEventListener("focus", load, { once: true });

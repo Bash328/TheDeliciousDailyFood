@@ -439,9 +439,18 @@
   document.head.appendChild(favicon);
 })();
 
-// A small surprise: searching for "paulette" in any search box opens a bouquet.
-// bloom.js is only fetched at that moment, so the admin loads exactly as before.
+// A small surprise for one person, from any search box. bloom.js is only
+// fetched at that moment, so the admin loads exactly as before.
 (function () {
+  // Opens for one word only, stored as a salted SHA-256 so it isn't readable here.
+  var BLOOM = "4786217984a1dba2af4e5cc5eb5513a1ac83e6c430dc4ee303e2609df008f8e8";
+  function isBloomWord(text, cb) {
+    if (text.length < 4 || text.length > 24 || !window.crypto || !crypto.subtle || !window.TextEncoder) return cb(false);
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode("dd-bloom:" + text)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      cb(hex === BLOOM);
+    }, function () { cb(false); });
+  }
   var armed = true;   // fires once per typing of the word, not on every keystroke after
   var loading = false;
   function show() {
@@ -457,9 +466,13 @@
   document.addEventListener("input", function (e) {
     var el = e.target;
     if (!el || el.tagName !== "INPUT" || !/search/i.test(el.placeholder || "")) return;
-    if (el.value.trim().toLowerCase() !== "paulette") { armed = true; return; }
-    if (!armed) return;
-    armed = false;
-    show();
+    var typed = el.value.trim().toLowerCase();
+    isBloomWord(typed, function (hit) {
+      if (el.value.trim().toLowerCase() !== typed) return; // typing moved on while hashing
+      if (!hit) { armed = true; return; }
+      if (!armed) return;
+      armed = false;
+      show();
+    });
   }, true);
 })();

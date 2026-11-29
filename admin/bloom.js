@@ -1,4 +1,4 @@
-// Easter egg: a full-screen, colour ASCII-art bouquet of roses and stargazer
+// A full-screen, colour ASCII-art bouquet of roses and stargazer
 // lilies, seen from the front. Loaded on demand; call Bloom.open().
 //
 // The flowers are real 3D surfaces (cupped rose petals, curved lily tepals
