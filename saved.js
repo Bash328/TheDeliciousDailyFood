@@ -78,7 +78,7 @@
         var li = document.createElement("li");
         var remove = document.createElement("button");
         remove.type = "button";
-        remove.className = "btn btn-small";
+        remove.className = "saved-remove";
         remove.textContent = "Remove";
         remove.setAttribute("aria-label", "Remove " + row.querySelector("h3").textContent + " from saved recipes");
         remove.addEventListener("click", function () { set(slug, false); render(); });
