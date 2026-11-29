@@ -1,0 +1,120 @@
+url,dish,rating,votes,status,reason
+https://www.themediterraneandish.com/cilbir-turkish-poached-eggs/,Cilbir (Turkish poached eggs),4.86,64,added,new file turkish-eggs-cilbir.md
+https://www.indianhealthyrecipes.com/upma-recipe/,Rava upma,4.99,496,added,new file rava-upma.md
+https://www.indianhealthyrecipes.com/dosa-recipe/,Dosa,4.99,574,added,new file dosa.md
+https://www.indianhealthyrecipes.com/rice-kheer-recipe/,Rice kheer,5,284,added,new file kheer.md
+https://www.indianhealthyrecipes.com/rajma-recipe/,Rajma masala,4.99,658,added,new file rajma.md
+https://www.justonecookbook.com/souffle-pancake/,Japanese souffle pancakes,4.72,1484,added,new file japanese-souffle-pancakes.md
+https://www.justonecookbook.com/sukiyaki/,Sukiyaki,4.75,285,added,new file sukiyaki.md
+https://www.justonecookbook.com/dorayaki/,Dorayaki,4.7,210,added,new file dorayaki.md
+https://thewoksoflife.com/chicken-khao-soi/,Chicken khao soi,5,50,added,new file khao-soi.md
+https://thewoksoflife.com/pad-see-ew/,Pad see ew,4.85,79,added,new file pad-see-ew.md
+https://thewoksoflife.com/katsudon/,Katsudon,4.93,77,added,new file katsudon.md
+https://thewoksoflife.com/hainanese-chicken-rice/,Hainanese chicken rice,4.97,54,added,new file hainanese-chicken-rice.md
+https://thewoksoflife.com/chinese-braised-oxtails/,Chinese braised oxtails,4.85,51,added,new file chinese-braised-oxtails.md
+https://www.isabeleats.com/caldo-de-res/,Caldo de res,4.84,61,added,new file caldo-de-res.md
+https://www.isabeleats.com/albondigas-soup/,Albondigas soup,4.8,60,added,new file albondigas-soup.md
+https://www.isabeleats.com/chile-relleno-recipe/,Chile relleno,4.73,355,added,new file chile-relleno.md
+https://www.isabeleats.com/flan-recipe/,Flan,4.72,291,added,new file flan.md
+https://www.onceuponachef.com/recipes/coq-au-vin.html,Coq au vin,4.93,319,added,new file coq-au-vin.md
+https://www.onceuponachef.com/recipes/eggplant-parmesan.html,Eggplant Parmesan,4.85,88,added,new file eggplant-parmesan.md
+https://www.onceuponachef.com/recipes/general-tsos-chicken.html,General Tso's chicken,4.87,66,added,new file general-tso-chicken.md
+https://www.onceuponachef.com/recipes/panang-curry.html,Panang curry,4.82,53,added,new file panang-curry.md
+https://www.onceuponachef.com/recipes/greek-shrimp-saganaki.html,Shrimp saganaki,4.9,412,added,new file shrimp-saganaki.md
+https://www.onceuponachef.com/recipes/latkes.html,Latkes,4.81,126,added,new file latkes.md
+https://natashaskitchen.com/stuffed-cabbage-rolls/,Stuffed cabbage rolls,4.88,152,added,new file stuffed-cabbage-rolls.md
+https://natashaskitchen.com/russian-pelmeni-recipe-new-dough-recipe/,Russian pelmeni,4.92,93,added,new file pelmeni.md
+https://pinchofyum.com/banoffee-pie,Banoffee pie,4.8,57,added,new file banoffee-pie.md
+https://www.spendwithpennies.com/crispy-chicken-sandwich/,Crispy chicken sandwich,4.96,126,added,new file crispy-chicken-sandwich.md
+https://natashaskitchen.com/buffalo-wings-recipe/,Crispy buffalo wings,4.98,404,incomplete,"skipped: qualified but American cuisine is already well covered"
+https://natashaskitchen.com/american-goulash-recipe/,American goulash,4.92,107,incomplete,"skipped: qualified but American cuisine is already well covered"
+https://natashaskitchen.com/pork-schnitzel-recipe/,Pork schnitzel,4.97,298,incomplete,"skipped: qualified but German is not an existing cuisine on the site"
+https://natashaskitchen.com/ceviche-recipe/,Ceviche,4.98,202,incomplete,"skipped: appetiser rather than a full lunch or dinner"
+https://www.onceuponachef.com/recipes/tuna-poke-bowls.html,Tuna poke bowls,4.91,63,incomplete,"skipped: poke has no clean match in our cuisine list"
+https://www.onceuponachef.com/recipes/fried-chicken-sandwiches.html,Crispy fried chicken sandwiches,4.92,84,duplicate,same dish as the crispy chicken sandwich already added
+https://www.taste.com.au/recipes/30-minute-chicken-parmigiana-bake/06c600e4-4d29-4be0-9f7b-849b608f52ab,30-minute chicken parmigiana bake,4.7,71,incomplete,"skipped: qualified but depends on a branded sauce product"
+https://www.onceuponachef.com/recipes/hungarian-goulash.html,Goulash,4.95,19,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/chicken-paprikash.html,Chicken paprikash,4.96,42,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/paella.html,Spanish paella,5,18,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/madeleines.html,Madeleines,4.79,14,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/profiteroles.html,Profiteroles,4.5,8,low-rating,below 4.7 and fewer than 50 votes
+https://www.onceuponachef.com/recipes/char-siu-chicken.html,Char siu chicken,4.94,46,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/yakitori.html,Yakitori,5,5,low-rating,fewer than 50 votes
+https://www.onceuponachef.com/recipes/new-england-lobster-rolls.html,New England lobster rolls,5,9,low-rating,fewer than 50 votes
+https://thewoksoflife.com/feijoada-recipe/,Feijoada,5,1,low-rating,fewer than 50 votes
+https://thewoksoflife.com/nasi-goreng-indonesian-fried-rice/,Nasi goreng,5,4,low-rating,fewer than 50 votes
+https://thewoksoflife.com/char-siu-chicken/,Char siu chicken,5,30,low-rating,fewer than 50 votes
+https://thewoksoflife.com/9-layer-scallion-pancakes/,9-layer scallion pancakes,4.63,8,low-rating,below 4.7 and fewer than 50 votes
+https://thewoksoflife.com/oxtail-soup/,Simple oxtail soup,4.91,20,low-rating,fewer than 50 votes
+https://thewoksoflife.com/tortilla-jianbing-wraps/,Tortilla jianbing wraps,4.91,10,low-rating,fewer than 50 votes
+https://thewoksoflife.com/lobster-rolls-ginger-scallions/,Lobster rolls with ginger and scallions,5,4,low-rating,fewer than 50 votes
+https://thewoksoflife.com/chicken-pho/,20-minute chicken pho,4.94,30,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/maqluba-recipe/,Maqluba,5,2,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/kabsa-saudi-chicken-and-rice/,Kabsa,4.8,5,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/greek-pastitsio-recipe/,Greek pastitsio,4.85,46,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/loukoumades/,Loukoumades,4.75,12,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/basbousa-almond-coconut-semolina-cake/,Basbousa,4.81,26,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/fattoush-salad/,Fattoush salad,4.95,40,low-rating,fewer than 50 votes
+https://www.themediterraneandish.com/garlic-soup-with-aleppo-pepper-oil-and-fried-garlic/,Garlic soup,4.6,5,low-rating,below 4.7 and fewer than 50 votes
+https://www.themediterraneandish.com/manti-turkish-dumplings/,Manti,0,0,incomplete,no aggregateRating in page data
+https://www.isabeleats.com/breakfast-tostadas/,Breakfast tostadas,5,1,low-rating,fewer than 50 votes
+https://www.isabeleats.com/chocoflan/,Chocoflan,5,7,low-rating,fewer than 50 votes
+https://www.isabeleats.com/cochinita-pibil/,Cochinita pibil,5,3,low-rating,fewer than 50 votes
+https://www.isabeleats.com/pozole-blanco/,Pozole blanco,4.89,9,low-rating,fewer than 50 votes
+https://www.isabeleats.com/caldo-tlalpeno/,Caldo tlalpeno,5,3,low-rating,fewer than 50 votes
+https://www.isabeleats.com/authentic-3-ingredient-mexican-sopes-thick-corn-cakes/,Mexican sopes,4.8,25,low-rating,fewer than 50 votes
+https://www.isabeleats.com/black-bean-tostadas/,Black bean tostadas,5,2,low-rating,fewer than 50 votes
+https://www.isabeleats.com/birria-tacos/,Birria tacos,4.88,33,low-rating,fewer than 50 votes
+https://www.isabeleats.com/tacos-al-pastor/,Tacos al pastor,4.73,18,low-rating,fewer than 50 votes
+https://hot-thai-kitchen.com/sinigang/,Filipino sinigang,5,6,low-rating,fewer than 50 votes
+https://hot-thai-kitchen.com/laab-gai/,Laab gai,5,8,low-rating,fewer than 50 votes
+https://hot-thai-kitchen.com/som-tum-pla-ra/,Som tum pla ra,4.67,3,low-rating,below 4.7 and fewer than 50 votes
+https://hot-thai-kitchen.com/glass-noodle-salad-v2/,Thai glass noodle salad,5,14,low-rating,fewer than 50 votes
+https://www.justonecookbook.com/shoyu-ramen/,Shoyu ramen,4.67,86,low-rating,below 4.7
+https://www.justonecookbook.com/katsu-sando/,Katsu sando,4.95,37,low-rating,fewer than 50 votes
+https://natashaskitchen.com/potato-latkes/,Potato latkes (Natasha),5,46,low-rating,fewer than 50 votes - used the Once Upon a Chef version instead
+https://natashaskitchen.com/banoffee-pie-recipe/,Banoffee pie,4.88,24,low-rating,fewer than 50 votes
+https://natashaskitchen.com/eton-mess/,Strawberry Eton mess,5,28,low-rating,fewer than 50 votes
+https://natashaskitchen.com/rugelach-cookies/,Rugelach,4.94,47,low-rating,fewer than 50 votes
+https://natashaskitchen.com/chocolate-babka-recipe/,Chocolate babka,4.98,41,low-rating,fewer than 50 votes
+https://pinchofyum.com/arepas,Arepas,4.9,36,low-rating,fewer than 50 votes
+https://pinchofyum.com/filipino-pancit,Filipino pancit,4.3,43,low-rating,below 4.7 and fewer than 50 votes
+https://pinchofyum.com/kimchi-fried-rice,Kimchi fried rice,4.7,21,low-rating,fewer than 50 votes
+https://downshiftology.com/recipes/pozole/,Pozole rojo,5,20,low-rating,fewer than 50 votes
+https://downshiftology.com/recipes/ceviche/,Ceviche,5,22,low-rating,fewer than 50 votes
+https://downshiftology.com/recipes/spanish-flan/,Spanish flan,5,4,low-rating,fewer than 50 votes
+https://downshiftology.com/recipes/chicken-tinga/,Chicken tinga,5,7,low-rating,fewer than 50 votes
+https://www.taste.com.au/recipes/aussie-meat-pies/e97e5ce8-b7ab-4379-b208-a4f28f642a92,Aussie meat pies,4.5,175,low-rating,below 4.7
+https://www.taste.com.au/recipes/aussie-lamington-cake/xywkb7cg,Aussie lamington cake,5,1,low-rating,fewer than 50 votes
+https://www.taste.com.au/recipes/5-ingredient-sausage-rolls-recipe/9iw05lvv,5-ingredient sausage rolls,4.5,6,low-rating,below 4.7 and fewer than 50 votes
+https://sallysbakingaddiction.com/pear-tarte-tatin/,Pear tarte tatin,4.5,11,low-rating,below 4.7 and fewer than 50 votes
+https://www.bbcgoodfood.com/recipes/eton-mess,Eton mess,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/treacle-tart,Treacle tart,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/cullen-skink,Cullen skink,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/beef-wellington,Beef wellington,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/scotch-eggs,Scotch eggs,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/chicken-cordon-bleu,Chicken cordon bleu,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/ultimate-traditional-victoria-sponge,Victoria sponge,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.bbcgoodfood.com/recipes/bakewell-tart,Bakewell tart,0,0,incomplete,BBC Good Food publishes no star rating in its page data
+https://www.maangchi.com/recipe/galbi,Galbi,0,0,incomplete,no aggregateRating in page data
+https://www.maangchi.com/recipe/sundubu-jjigae,Sundubu jjigae,0,0,incomplete,no aggregateRating in page data
+https://www.themediterraneandish.com/fasolada-greek-bean-soup/,Fasolada,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.themediterraneandish.com/tortilla-espanola/,Spanish tortilla,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.maangchi.com/recipe/kimchi-fried-rice,Kimchi fried rice,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.isabeleats.com/instant-pot-beef-barbacoa/,Beef barbacoa,0,0,blocked,Cloudflare 403 and no archived copy
+https://hot-thai-kitchen.com/som-tam/,Som tam,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.indianhealthyrecipes.com/idli-recipe/,Idli,0,0,blocked,404 at this URL and no archived copy
+https://www.indianhealthyrecipes.com/rogan-josh-recipe/,Rogan josh,0,0,blocked,404 at this URL and no archived copy
+https://www.budgetbytes.com/bangers-and-mash/,Bangers and mash,0,0,blocked,Cloudflare 403 on recipe pages
+https://www.budgetbytes.com/cacio-e-pepe/,Cacio e pepe,0,0,blocked,Cloudflare 403 on recipe pages
+https://www.dinneratthezoo.com/bouillabaisse-recipe/,Bouillabaisse,5,18,low-rating,fewer than 50 votes
+https://www.dinneratthezoo.com/ropa-vieja-recipe/,Ropa vieja,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.dinneratthezoo.com/seafood-paella/,Seafood paella,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.dinneratthezoo.com/chicken-francese/,Chicken francese,0,0,blocked,Cloudflare 403 and no archived copy
+https://www.gimmesomeoven.com/old-bay-fish-and-chips/,Old Bay fish and chips,0,0,blocked,Cloudflare 403 on recipe pages
+https://www.gimmesomeoven.com/cochinita-pibil/,Cochinita pibil,0,0,blocked,Cloudflare 403 on recipe pages
+https://www.gimmesomeoven.com/basque-cheesecake-tarta-de-queso/,Basque cheesecake,0,0,blocked,Cloudflare 403 on recipe pages
+https://www.simplyrecipes.com/recipes/beef_bourguignon/,Beef bourguignon,0,0,blocked,Cloudflare 403 on all pages
+https://www.seriouseats.com/classic-paella-valencian-recipe,Classic paella,0,0,blocked,Cloudflare 403 on all pages
+https://www.rasamalaysia.com/nasi-lemak/,Nasi lemak,0,0,blocked,Cloudflare 403 on all pages
+https://www.allrecipes.com/recipe/10813/best-chocolate-chip-cookies/,Chocolate chip cookies,0,0,blocked,Cloudflare 403 on all pages
