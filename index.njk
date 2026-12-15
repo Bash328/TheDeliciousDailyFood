@@ -3,16 +3,20 @@ permalink: index.html
 ---
 {%- from "partials/card.njk" import photo, thumb, meta -%}
 {%- set latest = collections.recipes | first -%}
+{#- Search title/description. "Over N" rounds down to the nearest ten so it stays true as recipes are added. -#}
+{%- set recipeCount = ((collections.recipes | length) / 10) | round(0, "floor") * 10 -%}
+{%- set homeTitle = site.title + " — Easy Everyday Recipes" -%}
+{%- set homeDescription = "Over " + recipeCount + " easy everyday recipes from around the world, from weeknight dinners and soups to breakfasts and bakes. Find one to cook tonight." -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{{ site.title }} — Recipes worth saving</title>
-<meta name="description" content="Seasonal recipes, tested and photographed for pinning. Weeknight dinners, quiet bakes, and things worth saving.">
+<title>{{ homeTitle }}</title>
+<meta name="description" content="{{ homeDescription }}">
 <link rel="canonical" href="{{ site.url }}/">
-<meta property="og:title" content="{{ site.title }} — Recipes worth saving">
-<meta property="og:description" content="Seasonal recipes, tested and photographed for pinning. Weeknight dinners, quiet bakes, and things worth saving.">
+<meta property="og:title" content="{{ homeTitle }}">
+<meta property="og:description" content="{{ homeDescription }}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{ site.url }}/">
 <meta property="og:site_name" content="{{ site.title }}">

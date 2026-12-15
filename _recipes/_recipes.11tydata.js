@@ -7,6 +7,7 @@ const path = require("path");
 // `Image` export is the underlying class.
 const eleventyImage = require("@11ty/eleventy-img").default;
 const site = require("../_data/site.js");
+const { recipeSeoTitle, recipeSeoDescription } = require("../lib/seo.js");
 
 module.exports = {
   layout: "layouts/recipe.njk",
@@ -16,6 +17,11 @@ module.exports = {
     // name, which the CMS builds from the title ("Lemon Blueberry Muffins" ->
     // lemon-blueberry-muffins.md -> /recipes/lemon-blueberry-muffins/).
     permalink: (data) => "recipes/" + (data.slug || data.page.fileSlug) + "/",
+
+    // The <title> and meta description Google shows (see lib/seo.js). The
+    // visible heading, og:title and the Recipe data keep `title`/`description`.
+    metaTitle: (data) => recipeSeoTitle(data, site.title),
+    metaDescription: (data) => recipeSeoDescription(data),
 
     // A single ~1200px-wide JPEG per photo, written to a stable slug-based
     // path (img/og/<slug>-1200.jpeg). This is what og:image and the Recipe

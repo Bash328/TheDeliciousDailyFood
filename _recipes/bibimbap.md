@@ -5,6 +5,8 @@ date: 2026-01-01
 category: Dinner
 cuisine: "Korean"
 description: "A rice bowl topped with seasoned vegetables, a fried egg and spicy gochujang sauce."
+seoTitle: "Korean Bibimbap Recipe With Gochujang Sauce"
+seoDescription: "Korean bibimbap: rice topped with seasoned spinach, carrots, bean sprouts and cucumber, a fried egg and a spicy gochujang sauce. Serves 2."
 image: ""
 recipeContent:
   prepTimeMinutes: 30

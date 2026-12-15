@@ -98,6 +98,8 @@ collections:
       - &f_image { label: "Photo", name: "image", widget: "image", required: false, hint: "Optional. A recipe without a photo shows as a text-only card, so there is no need to add one just to fill a gap." }
       - { label: "Category", name: "category", widget: "select", options: ["Dinner", "Lunch", "Dessert", "Breakfast", "Soup"], default: "Dinner" }
       - &f_description { label: "Short description", name: "description", widget: "text", hint: "Used as the card blurb, the page intro, and the search/Pinterest description. 1-2 sentences." }
+      - &f_seoTitle { label: "Google title (optional)", name: "seoTitle", widget: "string", required: false, hint: "What Google shows as the link. Leave blank and it becomes the title plus Recipe. Keep it under 60 characters and use the words people search for." }
+      - &f_seoDescription { label: "Google description (optional)", name: "seoDescription", widget: "text", required: false, hint: "The line under the link in Google. Leave blank and it uses the short description plus prep/cook time. Keep it under 155 characters." }
       - &f_recipe
         label: "Recipe"
         name: "recipeContent"
@@ -133,6 +135,8 @@ collections:
       - *f_image
       - { label: "Category", name: "category", widget: "select", options: ["Dinner", "Lunch", "Dessert", "Breakfast", "Soup"], default: "Lunch" }
       - *f_description
+      - *f_seoTitle
+      - *f_seoDescription
       - *f_recipe
       - *f_note
       - *f_tag
@@ -160,6 +164,8 @@ collections:
       - *f_image
       - { label: "Category", name: "category", widget: "select", options: ["Dinner", "Lunch", "Dessert", "Breakfast", "Soup"], default: "Dessert" }
       - *f_description
+      - *f_seoTitle
+      - *f_seoDescription
       - *f_recipe
       - *f_note
       - *f_tag
@@ -187,6 +193,8 @@ collections:
       - *f_image
       - { label: "Category", name: "category", widget: "select", options: ["Dinner", "Lunch", "Dessert", "Breakfast", "Soup"], default: "Breakfast" }
       - *f_description
+      - *f_seoTitle
+      - *f_seoDescription
       - *f_recipe
       - *f_note
       - *f_tag
@@ -214,6 +222,8 @@ collections:
       - *f_image
       - { label: "Category", name: "category", widget: "select", options: ["Dinner", "Lunch", "Dessert", "Breakfast", "Soup"], default: "Soup" }
       - *f_description
+      - *f_seoTitle
+      - *f_seoDescription
       - *f_recipe
       - *f_note
       - *f_tag

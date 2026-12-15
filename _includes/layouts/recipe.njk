@@ -13,8 +13,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>{{ title }} — {{ site.title }}</title>
-<meta name="description" content="{{ description }}">
+<title>{{ metaTitle or (title + " — " + site.title) }}</title>
+<meta name="description" content="{{ metaDescription or description }}">
 <link rel="canonical" href="{{ pageUrl }}">
 {% if draft %}<meta name="robots" content="noindex">{% endif %}
 <meta property="og:title" content="{{ title }}">

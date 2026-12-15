@@ -4,6 +4,8 @@ date: 2026-11-25
 category: Dessert
 cuisine: "American"
 description: "A lattice-topped pie of fresh cherries with a touch of almond, baked until the filling bubbles thick and glossy."
+seoTitle: "Homemade Cherry Pie Recipe With a Lattice Top"
+seoDescription: "Homemade cherry pie with fresh cherries, a hint of almond and a lattice top, baked until the filling bubbles thick. Let it cool 3-4 hours before slicing."
 image: ""
 recipeContent:
   prepTimeMinutes: 60

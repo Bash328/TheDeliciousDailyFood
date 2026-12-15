@@ -4,6 +4,8 @@ date: 2026-11-29
 category: Dessert
 cuisine: "British"
 description: "A biscuit base filled with soft salted caramel toffee, layered with bananas and finished with whipped cream and chocolate shavings."
+seoTitle: "Banoffee Pie Recipe With Quick Stovetop Toffee"
+seoDescription: "Banoffee pie with a buttery biscuit base, quick stovetop toffee made with condensed milk, sliced bananas, whipped cream and chocolate shavings."
 image: ""
 recipeContent:
   prepTimeMinutes: 5

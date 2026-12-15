@@ -5,6 +5,8 @@ date: 2026-01-01
 category: Soup
 cuisine: "Japanese"
 description: "Classic miso soup with kombu and bonito dashi, soft tofu and wakame."
+seoTitle: "How to Make Miso Soup at Home, With Homemade Dashi"
+seoDescription: "How to make miso soup from scratch: a quick kombu and bonito dashi, then miso, soft tofu and wakame. About 20 minutes, or use dashi powder as a shortcut."
 image: ""
 recipeContent:
   prepTimeMinutes: 5

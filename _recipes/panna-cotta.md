@@ -5,6 +5,7 @@ date: 2026-01-01
 category: Dessert
 cuisine: "Italian"
 description: "A silky vanilla cream dessert that wobbles on the plate, with raspberry coulis if you like."
+seoDescription: "A silky vanilla panna cotta that wobbles on the plate, with raspberry coulis if you like. About 15 minutes of work, then at least 6 hours in the fridge."
 image: ""
 recipeContent:
   prepTimeMinutes: 10

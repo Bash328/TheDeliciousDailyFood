@@ -5,6 +5,7 @@ date: 2026-01-01
 category: Soup
 cuisine: "American"
 description: "Golden broth, tender chicken, vegetables and egg noodles."
+seoDescription: "Homemade chicken noodle soup with tender shredded chicken, carrots, celery and egg noodles in a golden broth. Ready in about 45 minutes. Serves 6."
 image: ""
 recipeContent:
   prepTimeMinutes: 15

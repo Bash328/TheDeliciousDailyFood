@@ -5,6 +5,8 @@ date: 2026-01-01
 category: Dessert
 cuisine: "American"
 description: "Moist, sweet banana bread with a tender crumb and golden crust."
+seoTitle: "Easy Banana Bread Recipe (One Bowl, 3 Ripe Bananas)"
+seoDescription: "An easy one-bowl banana bread made with 3 very ripe bananas and melted butter. Moist and tender, with walnuts or chocolate chips if you like."
 image: ""
 recipeContent:
   prepTimeMinutes: 15

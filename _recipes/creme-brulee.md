@@ -5,6 +5,7 @@ date: 2026-01-01
 category: Dessert
 cuisine: "French"
 description: "Silky vanilla custard under a crackling caramelized sugar crust."
+seoDescription: "Silky vanilla custard under a crackling caramelized sugar crust. About 50 minutes of work and baking, then at least 6 hours in the fridge. Makes 5."
 image: ""
 recipeContent:
   prepTimeMinutes: 20
