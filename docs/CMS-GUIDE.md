@@ -20,6 +20,9 @@ themselves. Needs a one-time setup first; see
 3. The sidebar has one list per category (**Dinner, Lunch, Dessert, Breakfast, Soup**), plus **Submitted**
    for recipes sent in through the public form. Every recipe is under its own category, so there is
    nothing to group or sort by category.
+   A recipe sent in through the form only joins the Submitted list once you merge its pull request,
+   so the top of the Submitted page also shows **Waiting for review**: the submissions still open on
+   GitHub, each linked to its pull request. The Submitted pill shows how many are waiting.
 
 ### Add a recipe
 1. Open the category it belongs to and click **New Recipe**. The Category is already picked
