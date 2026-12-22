@@ -64,16 +64,27 @@ permalink: index.html
 {%- set groups = sections | sectionsWithRecipes(collections.recipes) %}
 
 <section class="wrap home-search" role="search" aria-label="Recipes">
-  <label for="recipe-search" class="browse-label">Search {{ collections.recipes.length }} + 1 recipes</label>
-  <div class="home-search-field">
+  <label for="recipe-search" class="search-label">Search {{ collections.recipes.length }} + 1 recipes</label>
+  <div class="search-field">
+    <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
     <input type="search" id="recipe-search" placeholder="Try chicken, pasta, Thai…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="recipe-search-status">
     <button type="button" id="recipe-search-clear" class="home-search-clear" aria-label="Clear search" hidden><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
-  {#- Filters combine with the search text and with each other (Quick pick AND Meal
+  {#- Filters combine with the search text and with each other (Meal AND Quick pick
       AND Cuisine), one choice per row. They replace the old Quick picks and By cuisine
       strips; counts start as the totals and search.js updates them as you pick.
       Hidden without JavaScript, since they'd do nothing. -#}
   <div id="recipe-filters" class="search-filters" hidden>
+    <div class="meal-tiles" role="group" aria-label="Meal">
+      {%- for m in ["Breakfast", "Lunch", "Dinner", "Soup", "Dessert"] %}
+      {%- set mealImage = collections.recipes | mealPhoto(m, latest.url) | imageSrc %}
+      <button type="button" data-f="meal" data-v="{{ m }}" data-p="{{ m | lower }}" aria-pressed="false">
+        {%- if mealImage %}<img src="{{ mealImage }}" alt="" sizes="(max-width: 640px) 170px, 230px" eleventy:widths="240,480">{% endif -%}
+        <span class="meal-name">{{ m }}</span> <span class="n">{{ collections.recipes | categoryCount(m) }}</span>
+        <svg class="meal-check" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8.5 3.2 3.2L13 5"/></svg>
+      </button>
+      {%- endfor %}
+    </div>
     {%- if collections.quickPicks.length %}
     <div class="filter-row" role="group" aria-labelledby="f-pick">
       <span class="filter-label" id="f-pick">Quick picks</span>
@@ -84,21 +95,17 @@ permalink: index.html
       </div>
     </div>
     {%- endif %}
-    <div class="filter-row" role="group" aria-labelledby="f-meal">
-      <span class="filter-label" id="f-meal">Meal</span>
-      <div class="cuisine-chips">
-        {%- for m in ["Breakfast", "Lunch", "Dinner", "Soup", "Dessert"] %}
-        <button type="button" data-f="meal" data-v="{{ m }}" data-p="{{ m | lower }}" aria-pressed="false">{{ m }}<span class="n">{{ collections.recipes | categoryCount(m) }}</span></button>
-        {%- endfor %}
-      </div>
-    </div>
     {%- if collections.cuisines.length %}
     <div class="filter-row" role="group" aria-labelledby="f-cuisine">
       <span class="filter-label" id="f-cuisine">By cuisine</span>
-      <div class="cuisine-chips">
+      {#- Wider screens show the first 7 and a button for the rest; phones swipe through them all. -#}
+      <div class="cuisine-chips" id="cuisine-chips">
         {%- for c in collections.cuisines %}
-        <button type="button" data-f="cuisine" data-v="{{ c.name }}" data-p="{{ c.slug }}" aria-pressed="false">{{ c.name }}<span class="n">{{ c.items.length }}</span></button>
+        <button type="button"{% if loop.index > 7 %} class="extra"{% endif %} data-f="cuisine" data-v="{{ c.name }}" data-p="{{ c.slug }}" aria-pressed="false">{{ c.name }}<span class="n">{{ c.items.length }}</span></button>
         {%- endfor %}
+        {%- if collections.cuisines.length > 7 %}
+        <button type="button" id="cuisine-more" class="chip-more" aria-expanded="false" aria-controls="cuisine-chips">All {{ collections.cuisines.length }} cuisines</button>
+        {%- endif %}
       </div>
     </div>
     {%- endif %}

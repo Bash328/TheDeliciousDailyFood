@@ -141,7 +141,7 @@
       <p class="meta">Tick items off as you shop or prep.</p>
       <ul>
         {% for ing in recipeContent.ingredients %}
-        <li><label><input type="checkbox" class="ing-check"> <span class="amt">{{ ing.amount }}</span> <span class="ing-item">{{ ing.item }}</span></label></li>
+        <li><label><input type="checkbox" class="tick ing-check"> <span class="amt">{{ ing.amount }}</span> <span class="ing-item">{{ ing.item }}</span></label></li>
         {% endfor %}
       </ul>
       <button type="button" class="btn grocery-add-btn" id="grocery-add-btn" data-ingredients="{{ recipeContent.ingredients | dump | escape }}">+ Add to Grocery List</button>

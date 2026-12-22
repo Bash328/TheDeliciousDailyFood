@@ -8,26 +8,24 @@ eleventyExcludeFromCollections: true
 {%- from "partials/card.njk" import thumb, meta -%}
 <p class="intro">Tap “Save recipe” on any recipe and it shows up here. Your saves stay on this device{% if site.accountsApi %}, or sign in below to have them on every device{% endif %}.</p>
 
-<section class="saved-section" aria-labelledby="saved-heading">
-  <h2 class="pick-heading" id="saved-heading">Saved recipes<span class="small-caps" id="saved-count">0</span></h2>
-  <p id="saved-empty" class="saved-empty">Nothing saved yet. Open any recipe and tap “Save recipe”.</p>
+<div class="tool">
+<section aria-labelledby="saved-heading">
+  <h2 class="tool-heading" id="saved-heading">Saved recipes<span class="count-pill" id="saved-count" hidden>0</span></h2>
+  <div id="saved-empty" class="empty">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/></svg>
+    <p>Nothing saved yet. Open any recipe and tap “Save recipe”.</p>
+    <a class="btn" href="/">Browse recipes</a>
+  </div>
   <ul id="saved-recipes" class="saved-recipes"></ul>
   <noscript><p>Saved recipes need JavaScript turned on.</p></noscript>
 </section>
 
-{%- if site.submitEndpoint %}
-<section class="saved-card">
-  <h2>Share your recipe</h2>
-  <p>Got a dish everyone asks you for? Send it in and it could be featured on The Delicious Daily.</p>
-  <a class="btn btn-solid" href="/submit-recipe/">Submit a recipe</a>
-</section>
-{%- endif %}
-
+<div class="tool-side">
 {%- if site.accountsApi %}
 {#- The account lives here (there's no separate Account tab). app.js finds it by
     id and data-view; Google sign-in comes back to this page. -#}
-<section id="account" class="saved-card" aria-labelledby="account-heading">
-  <h2 id="account-heading">Sync across devices</h2>
+<section id="account" class="panel" aria-labelledby="account-heading">
+  <h2 class="tool-heading" id="account-heading">Sync across devices</h2>
   <div data-view="signed-out">
     <p>Sign in to keep your saved recipes and grocery list on every device.</p>
     {#- A plain link: the API sends the browser on to Google and back here. -#}
@@ -50,6 +48,19 @@ eleventyExcludeFromCollections: true
 
   <p id="account-status" role="status"></p>
 </section>
+{%- endif %}
+
+{%- if site.submitEndpoint %}
+<section class="panel">
+  <h2 class="tool-heading">Share your recipe</h2>
+  <p>Got a dish everyone asks you for? Send it in and it could be featured on The Delicious Daily.</p>
+  <a class="btn btn-solid" href="/submit-recipe/">Submit a recipe</a>
+</section>
+{%- endif %}
+</div>
+</div>
+
+{%- if site.accountsApi %}
 {#- The grocery list is merged into the account right after sign-in, so its storage is needed here. -#}
 <script src="/grocery-list.js"></script>
 {%- endif %}

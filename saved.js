@@ -87,6 +87,7 @@
         list.appendChild(li);
       });
       document.getElementById("saved-count").textContent = shown.length;
+      document.getElementById("saved-count").hidden = !shown.length;
       document.getElementById("saved-empty").hidden = shown.length > 0;
     }
     window.addEventListener("dd:saved-synced", render);

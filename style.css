@@ -40,7 +40,7 @@
 
 /* ============================================
    The Delicious Daily — stylesheet
-   Editorial: hairline rules, big serif type, one terracotta accent.
+   Editorial: hairline rules, big serif type, one paprika accent, saffron for numbers.
    Dark by default; light when the visitor picks it (data-theme="light").
    ============================================ */
 
@@ -49,14 +49,15 @@
    rather than a lighter weight. */
 
 :root {
-  --bg: #12100e;
-  --ink: #efe8dc;
-  --ink-soft: #b5ada0;      /* 9.0:1 on --bg */
-  --ink-faint: #9d9588;     /* 6.4:1 on --bg */
-  --rule: #2e2a26;
-  --card-bg: #1d1a17;
-  --accent: #d08468;        /* 6.7:1 on --bg */
-  --on-accent: #12100e;     /* text printed on a filled accent block */
+  --bg: #17100b;            /* repeated in head-common, theme-init, theme-toggle and the manifest */
+  --ink: #fbf0df;
+  --ink-soft: #cfbba4;      /* 10.1:1 on --bg */
+  --ink-faint: #ae9a85;     /* 7.0:1 on --bg */
+  --rule: #3c2c20;
+  --card-bg: #2a1d14;
+  --accent: #f07c4c;        /* 6.9:1 on --bg, 6.0:1 on --card-bg */
+  --on-accent: #1c0f07;     /* text printed on a filled accent block */
+  --saffron: #f2b84b;       /* counts and numerals; 10.5:1 on --bg */
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans: 'Jost', system-ui, sans-serif;
   /* The theme toggle shows the theme it switches *to*. */
@@ -66,14 +67,15 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #faf6ef;
-  --ink: #1d1a17;
-  --ink-soft: #5f574d;      /* 6.6:1 on --bg */
-  --ink-faint: #6f665a;     /* 5.2:1 on --bg */
-  --rule: #ddd4c4;
-  --card-bg: #efe7d9;
-  --accent: #a8553a;        /* 5.0:1 on --bg */
+  --bg: #fff8ec;            /* repeated in theme-init and theme-toggle */
+  --ink: #2a1710;
+  --ink-soft: #67493a;      /* 7.7:1 on --bg */
+  --ink-faint: #775a49;     /* 6.0:1 on --bg */
+  --rule: #ecd6b8;
+  --card-bg: #fbe8cc;
+  --accent: #b93d12;        /* 5.3:1 on --bg, 4.7:1 on --card-bg */
   --on-accent: #fff;
+  --saffron: #8a5600;       /* 5.8:1 on --bg */
   --icon-sun: none;
   --icon-moon: block;
   color-scheme: light;
@@ -130,6 +132,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   min-height: 48px;
   padding: 0 26px;
   border: 1px solid var(--accent);
+  border-radius: 999px;
   background: transparent;
   color: var(--accent);
   font: 500 0.8125rem var(--sans);
@@ -248,6 +251,8 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   display: flex;
   flex-wrap: wrap;
   border: 1px solid var(--rule);
+  border-radius: 20px;
+  overflow: hidden;
   margin-bottom: 72px;
 }
 .featured .photo { flex: 3 1 480px; min-height: 440px; aspect-ratio: auto; }
@@ -293,7 +298,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   margin-bottom: 88px;
 }
 .courses a { display: flex; flex-direction: column; gap: 10px; padding: 28px 24px 28px 0; }
-.courses .num { font-family: var(--serif); font-size: 1.25rem; color: var(--accent); }
+.courses .num { font-family: var(--serif); font-size: 1.25rem; color: var(--saffron); }
 .courses .name { font-family: var(--serif); font-size: 1.875rem; line-height: 1.1; }
 
 /* ---------- Home: course sections ---------- */
@@ -309,53 +314,91 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   margin-bottom: 36px;
   border-bottom: 1px solid var(--rule);
 }
-.course-head .num { font-family: var(--serif); font-size: 1.5rem; color: var(--accent); }
+.course-head .num { font-family: var(--serif); font-size: 1.5rem; color: var(--saffron); }
 .course-head h2 { font-size: clamp(2.5rem, 6vw, 3.5rem); line-height: 1; }
 .course-head .count { margin-left: auto; }
 
 .course-body { display: flex; flex-wrap: wrap; gap: 40px 56px; }
 
 .lead { flex: 1 1 420px; display: flex; flex-direction: column; gap: 16px; }
+.lead .photo { border-radius: 16px; }
 .lead h3 { font-size: clamp(2rem, 4vw, 2.625rem); line-height: 1.05; }
 
 .rows { flex: 1 1 420px; display: flex; flex-direction: column; }
-/* The two browse rows (Quick picks, By cuisine) sit at the very top of the home page, above the Latest
-   card, so they are on the first screen instead of buried under 100+ recipes. */
+/* Search and filters sit at the very top of the home page, above the Latest card. */
 /* margins, not padding: the phone .wrap rule sets padding: 0 20px and would wipe out vertical padding here */
-.home-search { margin-top: 32px; }
-.home-search .browse-label { display: block; }
+.search-label { display: block; margin-bottom: 12px; font: italic 400 1.5rem/1.2 var(--serif); font-variant-numeric: lining-nums; }
 .home-search-status { margin: 10px 0 0; font-size: 0.9375rem; color: var(--ink-soft); }
 .home-search-status:empty { display: none; }
 .home-search-results { margin-top: 4px; }
-.browse-label { margin: 0 0 12px; font: 400 0.75rem var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
 
-/* "By cuisine": a wrapping set of pill links to each cuisine page, with its recipe count */
+.search-filters { margin: 36px 0 56px; }
+
+/* Meal: photo tiles, five across. The scrim keeps the cream label readable on any photo,
+   so its colours are fixed rather than themed. */
+.meal-tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-bottom: 28px; }
+.meal-tiles button {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  aspect-ratio: 8 / 5;
+  padding: 12px 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 16px;
+  background: #4a2a18;
+  color: #fff6e8;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.meal-tiles picture { position: absolute; inset: 0; } /* not display: contents, whose <source>s would become flex items */
+.meal-tiles img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.meal-tiles button::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(to top, rgba(28, 13, 5, 0.9), rgba(28, 13, 5, 0.6) 32%, transparent 70%); }
+.meal-name, .meal-tiles .n { position: relative; z-index: 1; }
+.meal-name { font: 500 clamp(1.25rem, 2.6vw, 1.625rem)/1.1 var(--serif); }
+.meal-tiles .n { font-size: 0.9375rem; color: #ffcb66; }
+.meal-check { position: absolute; top: 10px; right: 10px; z-index: 1; box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--accent); color: var(--on-accent); }
+.meal-tiles button:not([aria-pressed="true"]) .meal-check { display: none; }
+.meal-tiles button[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+.meal-tiles button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.meal-tiles button:disabled { opacity: 0.4; cursor: default; }
+
+/* Tablets and phones: two big tiles over three small ones */
+@media (max-width: 860px) {
+  .meal-tiles { grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 20px; }
+  .meal-tiles button { grid-column: span 2; aspect-ratio: auto; height: max(84px, 14vw); padding: 8px 9px; gap: 4px; border-radius: 14px; }
+  .meal-tiles button:nth-child(-n+2) { grid-column: span 3; height: max(108px, 18vw); padding: 10px 14px; }
+  .meal-name { font-size: min(1.25rem, 5.2vw); }
+  .meal-tiles button:nth-child(-n+2) .meal-name { font-size: 1.625rem; }
+  .meal-tiles .n { font-size: 0.8125rem; }
+  .meal-check { top: 6px; right: 6px; padding: 4px; }
+}
+
+/* Quick picks and By cuisine: wrapping pills, as toggle buttons */
 .cuisine-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.cuisine-chips a, .cuisine-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid var(--rule); border-radius: 999px; font-size: 0.9375rem; color: var(--ink); }
-.cuisine-chips .n { font-size: 0.8125rem; letter-spacing: 0.08em; color: var(--ink-soft); }
-.cuisine-chips .n:empty { display: none; }
-
-/* Homepage filter chips: the cuisine pills, as toggle buttons */
-.cuisine-chips button { background: none; font-family: inherit; cursor: pointer; }
-.cuisine-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.cuisine-chips button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border: 1px solid transparent; border-radius: 999px; background: var(--card-bg); color: var(--ink); font: 400 0.9375rem var(--sans); cursor: pointer; }
+.cuisine-chips .n { font-size: 0.8125rem; letter-spacing: 0.04em; color: var(--saffron); }
+.cuisine-chips button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
 .cuisine-chips button[aria-pressed="true"] .n { color: inherit; }
 .cuisine-chips button:disabled { opacity: 0.4; cursor: default; }
-.search-filters { margin-top: 20px; margin-bottom: 28px; }
-.search-filters[hidden] { display: none; }
-.filter-row + .filter-row { margin-top: 12px; }
-.filter-label { display: block; margin-bottom: 8px; font: 400 0.6875rem var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
-.filter-clear { margin-top: 12px; padding: 8px 0; min-height: 44px; background: none; border: 0; font: 500 0.875rem var(--sans); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.filter-clear[hidden] { display: none; }
-/* Desktop: each filter's label in a left column with its chips beside it, chips a
-   size smaller, and more room before the Latest card. */
+.cuisine-chips .chip-more { background: none; border-color: var(--rule); color: var(--accent); }
+.filter-row + .filter-row { margin-top: 14px; }
+.filter-label { display: block; margin-bottom: 8px; font: 500 0.9375rem var(--sans); color: var(--ink-soft); }
+.filter-clear { margin-top: 12px; padding: 8px 0; min-height: 44px; background: none; border: 0; font: 500 0.9375rem var(--sans); color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Desktop: each filter's label in a left column with its chips beside it, and only the
+   first cuisines until "All N cuisines" is pressed (a picked one always shows). */
 @media (min-width: 641px) {
-  .search-filters { margin-bottom: 48px; }
-  .filter-row { display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: start; }
-  .filter-row + .filter-row { margin-top: 12px; }
-  .filter-label { margin: 12px 0 0; }
-  .search-filters .cuisine-chips { gap: 8px; }
-  .search-filters .cuisine-chips button { min-height: 38px; padding: 0 14px; gap: 6px; font-size: 0.875rem; }
-  .filter-clear { margin-left: 128px; }
+  .home-search .search-label { margin-bottom: 14px; font-size: 1.625rem; text-align: center; }
+  .home-search .search-field { max-width: 720px; margin-left: auto; margin-right: auto; }
+  .filter-row { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: start; }
+  .filter-label { margin: 9px 0 0; }
+  .cuisine-chips { gap: 8px; }
+  .cuisine-chips button { min-height: 40px; padding: 0 15px; gap: 7px; }
+  .cuisine-chips:not(.is-open) .extra:not([aria-pressed="true"]) { display: none; }
+  .filter-clear { margin-left: 112px; }
 }
 
 /* One row layout for every recipe: the text column leads, and the photo (when there is
@@ -383,6 +426,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 
 .cta {
   border: 1px solid var(--accent);
+  border-radius: 20px;
   padding: 56px 40px;
   display: flex;
   flex-wrap: wrap;
@@ -496,7 +540,6 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   font-size: 1.0625rem;
   cursor: pointer;
 }
-.ing-check { accent-color: var(--accent); width: 24px; height: 24px; flex: none; margin: 0; }
 .ing-check:checked ~ .amt,
 .ing-check:checked ~ .ing-item { opacity: 0.45; text-decoration: line-through; }
 .ingredients .amt { color: var(--accent); white-space: nowrap; font-style: italic; font-family: var(--serif); font-size: 1.1875rem; }
@@ -557,6 +600,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 @media (max-width: 860px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 .card { display: flex; flex-direction: column; gap: 12px; }
+.card .photo { border-radius: 14px; }
 .card .cat { font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--accent); }
 .card h3 { font-size: 1.625rem; line-height: 1.15; transition: color 0.15s ease; }
 .card .excerpt { margin: 0; font-size: 0.9375rem; color: var(--ink-soft); }
@@ -579,6 +623,41 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .sitemap-list { columns: 2; column-gap: 40px; margin: 0 0 8px; padding-left: 18px; }
 .sitemap-list li { margin-bottom: 8px; break-inside: avoid; }
 
+/* ---------- Kitchen, Grocery and Saved: shared pieces ---------- */
+
+/* Main column, with a soft panel beside it on wider screens and under it on phones. */
+.tool { display: grid; gap: 36px clamp(32px, 4vw, 56px); }
+.page-content > .tool { max-width: none; margin-top: 32px; }
+.tool > * { min-width: 0; }
+.panel { padding: 28px; border-radius: 20px; background: var(--card-bg); }
+.panel p:last-child { margin-bottom: 0; }
+.tool-side { display: grid; gap: 20px; align-content: start; }
+.tool .tool-heading { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; font-size: 1.75rem; line-height: 1.15; font-variant-numeric: lining-nums; }
+.page-content .btn-solid { color: var(--on-accent); } /* beat .page-content a's accent text */
+
+/* Nothing here yet: says what the page is for and where to start */
+.empty { padding: 44px 28px; border: 1px dashed var(--rule); border-radius: 20px; text-align: center; }
+.empty svg { width: 44px; height: 44px; margin: 0 auto 14px; display: block; color: var(--accent); }
+.empty p { max-width: 38ch; margin: 0 auto 20px; color: var(--ink-soft); }
+
+/* Round tick boxes */
+.tick { appearance: none; -webkit-appearance: none; flex: none; display: grid; place-content: center; width: 26px; height: 26px; margin: 0; border: 2px solid var(--ink-faint); border-radius: 50%; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease; }
+.tick::before { content: ''; width: 12px; height: 12px; clip-path: polygon(14% 44%, 0 60%, 42% 95%, 100% 20%, 84% 6%, 40% 66%); background: var(--on-accent); opacity: 0; }
+.tick:checked { border-color: var(--accent); background: var(--accent); }
+.tick:checked::before { opacity: 1; }
+@media (forced-colors: active) { .tick { appearance: auto; -webkit-appearance: auto; } }
+
+@media (min-width: 861px) {
+  .tool { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+  .kitchen { grid-template: "find panel" auto "browse panel" 1fr / minmax(0, 1fr) minmax(300px, 360px); }
+  .kitchen-find { grid-area: find; }
+  .kitchen-panel { grid-area: panel; }
+  .kitchen-browse { grid-area: browse; }
+  .kitchen-panel, .grocery-actions { position: sticky; top: 24px; align-self: start; }
+  .kitchen-panel .kitchen-chips { max-height: 38vh; overflow-y: auto; }
+  .kitchen-results .rows { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 56px; }
+}
+
 /* Saved */
 .saved-recipes { list-style: none; margin: 0; padding: 0; }
 /* The row keeps its full width (title, time, photo on the right, like every list);
@@ -586,13 +665,6 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .saved-recipes li { padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 .saved-recipes .row { padding-bottom: 4px; border-bottom: 0; }
 .saved-remove { min-height: 44px; padding: 0; background: none; border: 0; font: 500 0.75rem var(--sans); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.saved-empty { color: var(--ink-soft); }
-#saved-count { font: 600 0.8125rem var(--sans); }
-.saved-card { margin-top: 40px; padding: 24px; border: 1px solid var(--rule); border-radius: 18px; }
-.saved-card h2 { margin-top: 0; }
-.saved-card .btn { margin-top: 8px; }
-.saved-card .btn-solid { color: var(--on-accent); } /* beat .page-content a's accent text */
-
 /* Account */
 /* Google's own look for its sign-in button: white, the colour G, plain case. */
 .page-content a.google-btn { display: inline-flex; align-items: center; gap: 12px; background: #fff; color: #1f1f1f; border: 1px solid #dadce0; text-transform: none; letter-spacing: normal; font: 500 1rem var(--sans); }
@@ -603,21 +675,10 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 
 /* ---------- Grocery list tool ---------- */
 
-.grocery-tool { max-width: 620px; margin: 0; padding-bottom: 96px; }
-.grocery-add-form { display: flex; gap: 12px; margin-bottom: 30px; }
-.grocery-add-form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 52px;
-  padding: 0 16px;
-  background: var(--card-bg);
-  border: 1px solid var(--rule);
-  border-radius: 0;
-  color: var(--ink);
-  font: inherit;
-  font-size: 1.0625rem; /* 17px: iOS zooms the page on any field under 16px */
-}
-.grocery-add-form .btn { min-height: 52px; padding: 0 22px; }
+.grocery-tool { padding-bottom: 96px; margin-top: 12px; }
+.grocery-add-form { margin-bottom: 32px; }
+.grocery-add-form input { padding-right: 120px; }
+.grocery-add-form .btn { position: absolute; top: 6px; right: 6px; }
 
 ::placeholder { color: var(--ink-faint); opacity: 1; }
 
@@ -627,53 +688,47 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 52px;
+  min-height: 60px;
   border-top: 1px solid var(--rule);
 }
 .grocery-item:last-child { border-bottom: 1px solid var(--rule); }
 .grocery-item label { display: flex; align-items: center; gap: 16px; font-size: 1.0625rem; cursor: pointer; padding: 10px 0; flex: 1; }
-.grocery-item input[type="checkbox"] { accent-color: var(--accent); width: 24px; height: 24px; margin: 0; }
 .grocery-item.checked span { opacity: 0.45; text-decoration: line-through; }
 
 .grocery-remove { background: none; border: none; color: var(--ink-faint); font-size: 1.5rem; line-height: 1; cursor: pointer; min-width: 44px; min-height: 44px; }
 
-.grocery-empty { color: var(--ink-soft); padding: 30px 0; }
-.grocery-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
-.grocery-share-status { font-size: 0.9375rem; color: var(--ink-soft); margin: 14px 0 0; }
+.grocery-actions { display: grid; gap: 12px; }
+.grocery-share-status { font-size: 0.9375rem; color: var(--ink-soft); margin: 0; }
 
 /* ---------- My Kitchen ---------- */
 
-.kitchen { max-width: 720px; padding-bottom: 96px; }
-.kitchen-search { position: relative; margin: 24px 0 8px; }
-.kitchen-label { display: block; margin-bottom: 8px; font-size: 0.75rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
-.kitchen-search input,
-.home-search input {
+.search-field { position: relative; }
+.search-field input {
   width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
+  min-height: 60px;
+  padding: 0 60px 0 56px;
   background: var(--card-bg);
   border: 1px solid var(--rule);
-  border-radius: 0;
+  border-radius: 999px;
   color: var(--ink);
   font: inherit;
   font-size: 1.0625rem; /* iOS zooms the page on any field under 16px */
 }
-.home-search-field { position: relative; }
-.home-search-field input { padding-right: 52px; }
-.home-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
+.search-icon { position: absolute; top: 19px; left: 21px; color: var(--accent); pointer-events: none; }
+.search-field input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .home-search-clear {
-  position: absolute; top: 0; right: 0; width: 52px; height: 52px;
+  position: absolute; top: 4px; right: 4px; width: 52px; height: 52px;
   display: flex; align-items: center; justify-content: center;
   background: none; border: 0; padding: 0; color: var(--ink-soft); cursor: pointer;
 }
 .home-search-clear[hidden] { display: none; }
 .home-search-clear:hover { color: var(--ink); }
 .kitchen-suggest {
-  position: absolute; left: 0; right: 0; top: 100%; z-index: 30;
-  max-height: 340px; overflow-y: auto;
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); z-index: 30;
+  max-height: 400px; overflow-y: auto;
   list-style: none; margin: 0; padding: 0;
-  background: var(--bg); border: 1px solid var(--rule); border-top: none;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.12);
+  background: var(--bg); border: 1px solid var(--rule); border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
 }
 .kitchen-suggest li { min-height: 48px; display: flex; align-items: center; padding: 0 16px; border-bottom: 1px solid var(--rule); cursor: pointer; }
 .kitchen-suggest li:last-child { border-bottom: none; }
@@ -685,26 +740,27 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
 .kitchen-chips { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 12px 0 0; padding: 0; }
 .kitchen-chip {
   min-height: 44px; padding: 0 16px;
-  border: 1px solid var(--rule); border-radius: 999px;
-  background: transparent; color: var(--ink);
+  border: 1px solid transparent; border-radius: 999px;
+  background: var(--card-bg); color: var(--ink);
   font: inherit; font-size: 0.9375rem; cursor: pointer;
 }
 .kitchen-chip.is-on, .kitchen-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.kitchen-empty { color: var(--ink-soft); margin: 12px 0 0; }
-.kitchen-staples { display: flex; align-items: center; gap: 12px; margin: 24px 0 0; min-height: 44px; cursor: pointer; }
-.kitchen-staples input { accent-color: var(--accent); width: 22px; height: 22px; margin: 0; }
+.kitchen-empty { margin: 0; }
+.kitchen-staples { display: flex; align-items: center; gap: 12px; margin: 16px 0 0; min-height: 44px; line-height: 1.35; cursor: pointer; }
 
-.kitchen-browse { margin-top: 20px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.kitchen-browse summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-size: 0.8125rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); }
-.kitchen-browse > div { padding-bottom: 20px; }
-.kitchen-group { margin: 20px 0 0; font: 400 0.75rem var(--sans); letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-soft); }
+/* Ingredient groups: underlined names, so they don't read as more ingredients to tick */
+.kitchen-tabs { display: flex; flex-wrap: wrap; gap: 0 24px; border-bottom: 1px solid var(--rule); }
+.kitchen-tabs button { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--ink-soft); font: 500 0.9375rem var(--sans); white-space: nowrap; cursor: pointer; }
+.kitchen-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--ink); }
+.kitchen-browse .kitchen-chips { margin-top: 20px; }
 
-.kitchen-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
-.kitchen-actions .btn-solid { min-height: 56px; padding: 0 32px; }
-.kitchen-status { min-height: 1.5em; margin: 12px 0 0; font-size: 0.9375rem; color: var(--ink-soft); }
+.kitchen-actions { display: grid; gap: 10px; margin-top: 16px; }
+.kitchen-actions .btn-solid { min-height: 56px; }
+.kitchen-status { min-height: 1.5em; font-size: 0.9375rem; }
+.kitchen .kitchen-status { margin: 10px 0 -10px; }
 
-.kitchen-results { margin-top: 32px; scroll-margin-top: 80px; }
-.kitchen-results-title { font-size: 2rem; scroll-margin-top: 80px; }
+.page-content > .kitchen-results { max-width: none; margin-top: 48px; scroll-margin-top: 80px; }
+.kitchen-results-title { font-size: 2rem; font-variant-numeric: lining-nums; scroll-margin-top: 80px; }
 .kitchen-results-title:focus { outline: none; }
 .kitchen-results .rows { flex: none; }
 /* group labels ("Ready to cook", "Missing 1 thing"): small accent caps, so they don't read as one more recipe title */
@@ -715,9 +771,9 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   color: var(--accent); border-bottom: 2px solid var(--accent);
 }
 .kitchen-results .pick-heading .small-caps,
-#saved-count {
+.count-pill {
   min-width: 28px; padding: 3px 9px; border-radius: 999px; text-align: center;
-  background: var(--accent); color: var(--on-accent); letter-spacing: 0.04em;
+  background: var(--accent); color: var(--on-accent); font: 600 0.8125rem/1.5 var(--sans); letter-spacing: 0.04em;
 }
 .kitchen-hit { border-bottom: 1px solid var(--rule); }
 .kitchen-hit .row { border-bottom: none; }
@@ -757,7 +813,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   padding: 0 16px;
   background: var(--card-bg);
   border: 1px solid var(--rule);
-  border-radius: 0;
+  border-radius: 16px;
   color: var(--ink);
   font: inherit;
   font-size: 1.0625rem;
@@ -783,6 +839,7 @@ h1, h2, h3 { margin: 0; font-family: var(--serif); font-weight: 400; }
   min-height: 48px;
   padding: 0 20px;
   border: 1px solid var(--accent);
+  border-radius: 999px;
   color: var(--accent);
   font-size: 0.8125rem;
   letter-spacing: 0.18em;
@@ -848,11 +905,13 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .theme-toggle:hover, .round-btn:hover { color: var(--accent); border-color: var(--accent); }
   .featured:hover h2 { color: var(--accent); }
   .courses a:hover .name { color: var(--accent); }
-  .cuisine-chips a:hover, .cuisine-chips button:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--accent); color: var(--accent); }
+  .cuisine-chips button:not(:disabled):not([aria-pressed="true"]):hover { border-color: var(--accent); }
+  .meal-tiles button:not(:disabled):hover img { transform: scale(1.05); }
   .footer-links a:hover { color: var(--accent); }
   .recipe-credit .credit-instagram:hover { opacity: 0.75; }
   .page-content a:hover { opacity: 0.78; }
-  .grocery-remove:hover { color: var(--accent); }
+  .grocery-remove:hover, .kitchen-tabs button:hover { color: var(--accent); }
+  .kitchen-chip:hover { border-color: var(--accent); }
   .topbar a.link:hover, .pagebar a.link:hover { opacity: 0.78; }
   .lead:hover h3, .row:hover h3, .card:hover h3 { color: var(--accent); }
 }
@@ -924,7 +983,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   }
 
   /* -- Featured recipe: a full-bleed hero with the text under it */
-  .featured { display: block; border: 0; margin: 16px -20px 28px; }
+  .featured { display: block; border: 0; border-radius: 0; margin: 16px -20px 28px; }
   .featured .photo { min-height: 0; aspect-ratio: 4 / 3; }
   .featured-body { border: 0; padding: 18px 20px 0; gap: 10px; }
   .featured h2 { font-size: 2.25rem; }
@@ -976,7 +1035,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .courses .name { font: inherit; }
   .courses a[aria-current="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 
-  /* -- By cuisine: the same swipeable row of pills as the category chips, running off the screen edge */
+  /* -- Search and filters: swipeable pills (the meal tiles change at 860px, above) */
+  .home-search { margin-top: 24px; }
+  .search-filters { margin: 16px 0 28px; }
   .cuisine-chips {
     flex-wrap: nowrap;
     gap: 8px;
@@ -987,15 +1048,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
     scrollbar-width: none;
   }
   .cuisine-chips::-webkit-scrollbar { display: none; }
-  .cuisine-chips a, .cuisine-chips button {
-    flex: 0 0 auto;
-    min-height: 40px;
-    padding: 0 16px;
-    gap: 6px;
-    scroll-snap-align: center;
-    font: 500 0.875rem var(--sans);
-    letter-spacing: 0.03em;
-  }
+  .cuisine-chips button { flex: 0 0 auto; padding: 0 16px; gap: 6px; scroll-snap-align: center; }
+  .cuisine-chips .chip-more { display: none; }
 
   /* -- Course sections: a big lead card, then a compact list under it */
   .course { padding-bottom: 40px; scroll-margin-top: calc(var(--bar-h) + 58px + env(safe-area-inset-top)); }
@@ -1004,7 +1058,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .course-head h2 { font-size: 2rem; }
   .course-body { gap: 18px; }
   .lead { flex-basis: 100%; gap: 12px; }
-  .lead .photo { border-radius: 16px; }
   .lead h3 { font-size: 1.75rem; }
   .rows { flex-basis: 100%; }
   /* stacked under the big photo, the list needs its own dividing line (rows only draw one below themselves) */
@@ -1044,7 +1097,6 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   }
   .more-recipes .grid::-webkit-scrollbar { display: none; }
   .more-recipes .card { flex: 0 0 74%; scroll-snap-align: start; }
-  .card .photo { border-radius: 14px; }
   .section-head h2 { font-size: 2rem; }
 
   /* -- Footer: the tab bar carries the main links, so this keeps only the small print */
@@ -1090,10 +1142,20 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   .tabbar a:active, .courses a:active { opacity: 0.6; }
   .btn:active { transform: scale(0.97); }
 
-  /* -- Grocery list actions: Share on its own row, the rest two across */
-  .grocery-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .grocery-actions .btn { width: 100%; padding: 0 10px; }
-  .grocery-actions #grocery-share { grid-column: 1 / -1; }
+  /* -- Kitchen, Grocery, Saved: tighter panels, and picked ingredients and groups on one swipeable
+     row each, so adding things doesn't push the page around */
+  .tool { gap: 28px; }
+  .page-content > .tool { margin-top: 24px; }
+  .page-content { padding-bottom: 48px; }
+  .grocery-tool { padding-bottom: 48px; }
+  .panel { padding: 22px 20px; }
+  .kitchen-panel .kitchen-chips, .kitchen-tabs { flex-wrap: nowrap; overflow-x: auto; margin-left: -20px; margin-right: -20px; padding: 0 20px; scrollbar-width: none; }
+  .kitchen-panel .kitchen-chips::-webkit-scrollbar, .kitchen-tabs::-webkit-scrollbar { display: none; }
+  .kitchen-chip { white-space: nowrap; }
+  /* Share on its own row, the rest two across */
+  .grocery-actions { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grocery-actions .btn { width: 100%; padding: 0 8px; font-size: 0.75rem; letter-spacing: 0.1em; }
+  .grocery-actions #grocery-share, .grocery-share-status { grid-column: 1 / -1; }
   #grocery-print { display: none; }
 
   /* -- Forms: never under 16px (iOS zooms in on tap), comfortable tap size */
@@ -1107,7 +1169,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
 @media print {
   :root, :root[data-theme="light"] {
     --bg: #fff; --ink: #000; --ink-soft: #222; --ink-faint: #333;
-    --rule: #bbb; --card-bg: #fff; --accent: #000; --on-accent: #fff;
+    --rule: #bbb; --card-bg: #fff; --accent: #000; --on-accent: #fff; --saffron: #000;
   }
   .dd-fx, .topbar, .pagebar, .tabbar, .home-nav, .site-footer, .theme-toggle, .round-btn, .actions, .cta, .more-recipes,
   .grocery-add-form, .grocery-actions, .grocery-share-status, .grocery-add-btn,

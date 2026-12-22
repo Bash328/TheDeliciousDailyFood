@@ -361,6 +361,13 @@ module.exports = function (eleventyConfig) {
   // How many recipes are in a category, for the homepage's Meal chips before search.json loads.
   eleventyConfig.addFilter("categoryCount", (recipes, category) => recipes.filter((r) => r.data.category === category).length);
 
+  // The photo on a homepage Meal tile: that category's first recipe with one, skipping the
+  // Latest recipe (its photo is right below). "" when there's none, and the tile stays plain.
+  eleventyConfig.addFilter("mealPhoto", (recipes, category, skipUrl) => {
+    const hit = recipes.find((r) => r.data.category === category && r.url !== skipUrl && hasPhoto(r));
+    return hit ? hit.data.image : "";
+  });
+
   // "/cuisine/thai/" when that cuisine has a page, otherwise "" (so the label stays plain text)
   eleventyConfig.addFilter("cuisinePage", (name, cuisines) => {
     const hit = (cuisines || []).find((c) => c.name === name);

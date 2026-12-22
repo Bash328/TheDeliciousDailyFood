@@ -1,7 +1,7 @@
 // Homepage recipe search. The list (/search.json, built from search-index.njk)
 // is fetched the first time the box is used, so the homepage stays light.
 // Every word typed must match the title, cuisine, course or an ingredient;
-// title matches rank first. The filter chips (Quick picks, Meal, Cuisine) narrow
+// title matches rank first. The filters (Meal, Quick picks, Cuisine) narrow
 // it further, with or without words: one choice per row, and every picked row must
 // match. All in the browser, nothing sent anywhere.
 (function () {
@@ -206,6 +206,15 @@
       writeUrl();
       show();
     });
+    var more = document.getElementById("cuisine-more");
+    if (more) {
+      var allLabel = more.textContent;
+      more.addEventListener("click", function () {
+        var open = more.parentNode.classList.toggle("is-open");
+        more.setAttribute("aria-expanded", open ? "true" : "false");
+        more.textContent = open ? "Fewer cuisines" : allLabel;
+      });
+    }
     // fetch the list as soon as someone reaches for a chip, so counts appear quickly
     filters.addEventListener("pointerover", load, { once: true });
     filters.addEventListener("focusin", load, { once: true });

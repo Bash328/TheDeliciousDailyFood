@@ -27,30 +27,36 @@ permalink: tools/grocery-list/
 
 <main>
 <div class="wrap page-head">
-  <span class="eyebrow">Free Tool</span>
   <h1>{{ title }}</h1>
   <p class="lede">Ingredients you add from any recipe land here automatically. Check things off as you shop, add your own items, and print the list before you head out.</p>
 </div>
 
 <div class="wrap">
-<div class="grocery-tool">
-  <form id="grocery-add-form" class="grocery-add-form">
-    <input type="text" id="grocery-add-input" aria-label="Add an item" placeholder="Add an item…" autocomplete="off">
-    <button type="submit" class="btn">Add</button>
-  </form>
+<div class="tool grocery-tool">
+  <div>
+    <form id="grocery-add-form" class="search-field grocery-add-form">
+      <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <input type="text" id="grocery-add-input" aria-label="Add an item" placeholder="Add an item…" autocomplete="off">
+      <button type="submit" class="btn btn-solid">Add</button>
+    </form>
 
-  <ul id="grocery-list" class="grocery-list"></ul>
+    <h2 id="grocery-heading" class="tool-heading" hidden>To get<span class="count-pill" id="grocery-left"></span></h2>
+    <ul id="grocery-list" class="grocery-list"></ul>
 
-  <p id="grocery-empty" class="grocery-empty" hidden>Your list is empty. Add an item above, or open any recipe and use "Add ingredients to Grocery List".</p>
-
-  <div class="grocery-actions">
-    <button type="button" id="grocery-share" class="btn btn-solid">Share list</button>
-    <button type="button" id="grocery-clear-checked" class="btn">Clear checked</button>
-    <button type="button" id="grocery-clear-all" class="btn">Clear all</button>
-    <button type="button" id="grocery-print" class="btn">Print list</button>
+    <div id="grocery-empty" class="empty" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6H20M9.5 12H20M9.5 18H20"/><path d="m3.5 6 1.2 1.2L6.8 5M3.5 12l1.2 1.2 2.1-2.2M3.5 18l1.2 1.2 2.1-2.2"/></svg>
+      <p>Your list is empty. Add an item above, or open any recipe and use “Add ingredients to Grocery List”.</p>
+      <a class="btn" href="/">Browse recipes</a>
+    </div>
   </div>
 
-  <p id="grocery-share-status" class="grocery-share-status" role="status" hidden></p>
+  <div id="grocery-actions" class="panel grocery-actions" hidden>
+    <button type="button" id="grocery-share" class="btn btn-solid">Share list</button>
+    <button type="button" id="grocery-print" class="btn">Print list</button>
+    <button type="button" id="grocery-clear-checked" class="btn">Clear checked</button>
+    <button type="button" id="grocery-clear-all" class="btn">Clear all</button>
+    <p id="grocery-share-status" class="grocery-share-status" role="status" hidden></p>
+  </div>
 </div>
 </div>
 
@@ -75,7 +81,12 @@ permalink: tools/grocery-list/
   function render(focus) {
     var items = window.DDGroceryList.readList();
     listEl.innerHTML = "";
+    var left = items.filter(function (i) { return !i.checked; }).length;
     emptyEl.hidden = items.length > 0;
+    document.getElementById("grocery-heading").hidden = !items.length;
+    document.getElementById("grocery-actions").hidden = !items.length;
+    document.getElementById("grocery-left").textContent = left;
+    document.getElementById("grocery-clear-checked").disabled = left === items.length;
     items.forEach(function (item, index) {
       var li = document.createElement("li");
       li.className = "grocery-item" + (item.checked ? " checked" : "");
@@ -83,6 +94,7 @@ permalink: tools/grocery-list/
       var label = document.createElement("label");
       var checkbox = document.createElement("input");
       checkbox.type = "checkbox";
+      checkbox.className = "tick";
       checkbox.checked = !!item.checked;
       checkbox.addEventListener("change", function () {
         var current = window.DDGroceryList.readList();

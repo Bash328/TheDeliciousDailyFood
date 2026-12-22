@@ -147,16 +147,30 @@
   // ---- chosen chips + browse list
   var browseBtns = [];
   (function buildBrowse() {
-    var box = $("k-browse"), group = null, wrap;
+    // One group on show at a time, picked from the row of group names.
+    var box = $("k-browse"), tabs = document.createElement("div"), panels = [], wrap;
+    tabs.className = "kitchen-tabs";
+    tabs.setAttribute("role", "group");
+    tabs.setAttribute("aria-label", "Ingredient groups");
+    box.appendChild(tabs);
+    function open(n) {
+      panels.forEach(function (p, i) {
+        p.hidden = i !== n;
+        tabs.children[i].setAttribute("aria-pressed", i === n ? "true" : "false");
+      });
+    }
     data.items.forEach(function (x, i) {
-      if (x[1] !== group) {
-        group = x[1];
-        var h = document.createElement("h3");
-        h.className = "kitchen-group";
-        h.textContent = group;
+      if (!wrap || wrap.getAttribute("aria-label") !== x[1]) {
         wrap = document.createElement("div");
         wrap.className = "kitchen-chips";
-        box.appendChild(h);
+        wrap.setAttribute("role", "group");
+        wrap.setAttribute("aria-label", x[1]);
+        var n = panels.push(wrap) - 1;
+        var tab = document.createElement("button");
+        tab.type = "button";
+        tab.textContent = x[1];
+        tab.addEventListener("click", function () { open(n); });
+        tabs.appendChild(tab);
         box.appendChild(wrap);
       }
       var b = document.createElement("button");
@@ -167,11 +181,12 @@
       browseBtns[i] = b;
       wrap.appendChild(b);
     });
+    open(0);
   })();
 
   function render() {
     chosenEl.innerHTML = "";
-    var list = Array.from(have).sort(function (a, b) { return names[a].localeCompare(names[b]); });
+    var list = Array.from(have).reverse(); // newest first, so what you just added is in view
     list.forEach(function (id) {
       var li = document.createElement("li");
       var b = document.createElement("button");
@@ -190,6 +205,7 @@
       chosenEl.appendChild(li);
     });
     $("k-count").textContent = list.length;
+    $("k-count").hidden = $("k-clear").hidden = !list.length;
     $("k-empty").hidden = list.length > 0;
     browseBtns.forEach(function (b, i) { b.setAttribute("aria-pressed", have.has(i) ? "true" : "false"); });
     if (!results.hidden) cook(false);

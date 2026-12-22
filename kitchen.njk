@@ -7,33 +7,38 @@ permalink: my-kitchen/
 {%- from "partials/card.njk" import thumb, meta -%}
 <p class="intro">Add what's in your fridge and cupboards, then see what you can cook. Your list stays on this device.</p>
 
-<div class="kitchen">
-  <div class="kitchen-search">
-    <label for="k-search" class="kitchen-label">Search ingredients</label>
-    <input type="search" id="k-search" placeholder="Try chicken, rice, eggs…" autocomplete="off" autocapitalize="off" spellcheck="false"
-      role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="k-suggest">
-    <ul id="k-suggest" class="kitchen-suggest" role="listbox" aria-label="Matching ingredients" hidden></ul>
+<div class="tool kitchen">
+  <div class="kitchen-find">
+    <label for="k-search" class="search-label">Search ingredients</label>
+    <div class="search-field kitchen-search">
+      <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      <input type="search" id="k-search" placeholder="Try chicken, rice, eggs…" autocomplete="off" autocapitalize="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="k-suggest">
+      <ul id="k-suggest" class="kitchen-suggest" role="listbox" aria-label="Matching ingredients" hidden></ul>
+    </div>
   </div>
 
-  <h2 class="pick-heading">In my kitchen<span class="small-caps" id="k-count">0</span></h2>
-  <p id="k-empty" class="kitchen-empty">Nothing added yet. Search above, or browse the full list.</p>
-  <ul id="k-chosen" class="kitchen-chips" aria-label="Ingredients you have"></ul>
+  <section class="panel kitchen-panel" aria-labelledby="k-heading">
+    <h2 class="tool-heading" id="k-heading">In my kitchen<span class="count-pill" id="k-count" hidden>0</span></h2>
+    <p id="k-empty" class="kitchen-empty">Nothing added yet. Search for an ingredient, or tap what you have in the lists.</p>
+    <ul id="k-chosen" class="kitchen-chips" aria-label="Ingredients you have"></ul>
+    <label class="kitchen-staples"><input type="checkbox" class="tick" id="k-staples" checked> I always have salt, pepper, oil and water</label>
+    <div class="kitchen-actions">
+      <button type="button" id="k-go" class="btn btn-solid">What can I make?</button>
+      <button type="button" id="k-clear" class="btn">Clear all</button>
+    </div>
+    <p id="k-status" class="kitchen-status" role="status"></p>
+  </section>
 
-  <label class="kitchen-staples"><input type="checkbox" id="k-staples" checked> I always have salt, pepper, oil and water</label>
-
-  <details class="kitchen-browse">
-    <summary>Browse all {{ kitchen.items.length }} ingredients</summary>
+  <section class="kitchen-browse" aria-labelledby="k-browse-heading">
+    <h2 class="tool-heading" id="k-browse-heading">Browse all {{ kitchen.items.length }} ingredients</h2>
+    {#- kitchen.js fills this: one button per group, and that group's ingredients under them -#}
     <div id="k-browse"></div>
-  </details>
-
-  <div class="kitchen-actions">
-    <button type="button" id="k-go" class="btn btn-solid">What can I make?</button>
-    <button type="button" id="k-clear" class="btn">Clear all</button>
-  </div>
-  <p id="k-status" class="kitchen-status" role="status"></p>
-
-  <div id="k-results" class="kitchen-results" hidden></div>
+  </section>
 </div>
+
+{#- outside the two columns, so the sticky panel can't float over it -#}
+<div id="k-results" class="kitchen-results" hidden></div>
 
 <noscript><p>My Kitchen needs JavaScript turned on.</p></noscript>
 
@@ -53,4 +58,4 @@ permalink: my-kitchen/
 
 <script type="application/json" id="k-data">{{ kitchen | jsonld | safe }}</script>
 <script src="/grocery-list.js"></script>
-<script src="/kitchen.js"></script>
+<script src="/kitchen.js?v={{ site.assetVersion }}"></script>

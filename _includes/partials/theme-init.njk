@@ -10,7 +10,7 @@
       if (stored === "dark" || stored === "light") {
         document.documentElement.setAttribute("data-theme", stored);
         var bar = document.querySelector('meta[name="theme-color"]');
-        if (bar) bar.setAttribute("content", stored === "light" ? "#faf6ef" : "#12100e");
+        if (bar) bar.setAttribute("content", stored === "light" ? "#fff8ec" : "#17100b");
       }
     } catch (e) {
       /* Private mode or blocked storage — fall through to the dark default. */
